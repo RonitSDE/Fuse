@@ -4,6 +4,9 @@
 # Free instances also sleep, which stops the live worker.
 services:
   - type: web
+    # Kept as kult-fuse on purpose: Render matches blueprint services by name, so renaming this would
+    # create a new service without the existing disk (receipts, events). Put a Fuse custom domain in
+    # front instead, and use it as PUBLIC_URL.
     name: kult-fuse
     runtime: node
     # Jupiter's Prediction API blocks US and South Korean IPs. Render's default region is in the US,
@@ -59,7 +62,7 @@ services:
       - key: POLICY_FILE
         value: ./policy.example.json
       - key: BUILD_TAG
-        value: fuse-v2.5.1-predict
+        value: fuse-v2.5.3-predict
       - key: AUTO_WORKER
         value: "0"
       - key: FUSE_ADMIN_TOKEN

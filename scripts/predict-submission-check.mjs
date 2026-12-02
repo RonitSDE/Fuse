@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { assertDevnet } from '../src/predict/network.mjs';
-import { checkRepository, httpsUrl, isFuseHomepage, marketTraction, validateLifecycleInput, verifyLifecycle } from '../src/predict/lifecycle-proof.mjs';
+import { checkEvidenceSource, checkRepository, checkSameEvent, httpsUrl, isFuseHomepage, marketTraction, validateLifecycleInput, verifyLifecycle } from '../src/predict/lifecycle-proof.mjs';
 import { rpcList, connectionConfig } from '../src/predict/rpc-fallback.mjs';
 import { DEVNET_MUSDC, PROGRAM_ID, RPC_DEFAULT } from '../src/predict/policy.mjs';
 
@@ -26,6 +26,12 @@ async function main() {
   if (!file) fail('Set PREDICT_LIFECYCLE_INPUT to the signed lifecycle evidence JSON');
   const input = JSON.parse(await readFile(file, 'utf8'));
   validateLifecycleInput(input);
+  checkEvidenceSource(input.resolutionEvidenceUrl, origin.href);
+  const slug = process.env.PREDICT_EVENT_SLUG;
+  if (!/^[a-z0-9-]{3,48}$/.test(slug ?? '')) fail('Set PREDICT_EVENT_SLUG to the featured event (the one judges will open)');
+  const eventUrl = new URL('/api/predict/event', origin);
+  eventUrl.searchParams.set('slug', slug);
+  const featured = checkSameEvent((await getJson(eventUrl)).event, input);
 
   // Stats for the featured market only: arena-wide totals would let other markets' trades count.
   const statsUrl = new URL('/api/predict/stats', origin);
@@ -64,7 +70,8 @@ async function main() {
   });
   const proof = {
     schema: 'kult-fuse-devnet-lifecycle-v2', buildSha: sha, network: 'devnet', programId: PROGRAM_ID,
-    collateralMint: DEVNET_MUSDC, publicUrl: origin.href, videoUrl: video.href, ...repository,
+    collateralMint: DEVNET_MUSDC, publicUrl: origin.href, eventUrl: new URL(`/?event=${featured.slug}`, origin).href, event: featured,
+    videoUrl: video.href, ...repository,
     verifiedAt: new Date().toISOString(), ...lifecycle,
     marketTraction: traction,
     arenaTotals: { basis: 'ALL_MARKETS_CONTEXT_ONLY', finalizedSwaps: arena.finalizedSwaps, tradingAddresses: arena.uniqueTradingWallets, mUsdcVolume: arena.mUsdcVolume }

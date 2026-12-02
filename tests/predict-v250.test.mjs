@@ -136,3 +136,74 @@ test('v2.5.1 submission checker asks for the featured market stats and the repo'
   assert.match(src, /marketTraction\(stats, input\.marketPda\)/);
   assert.match(src, /PREDICT_REPO_URL/);
 });
+
+// ---- v2.5.2: resolution evidence must be the outside source --------------------------------------
+import { checkEvidenceSource } from '../src/predict/lifecycle-proof.mjs';
+test('v2.5.2 resolution evidence cannot point back at the app', () => {
+  const app = 'https://kult-fuse.onrender.com/';
+  assert.throws(() => checkEvidenceSource('https://kult-fuse.onrender.com/?market=4h6h', app), /points at the app itself/);
+  assert.throws(() => checkEvidenceSource('https://www.fuse.example/proof', 'https://fuse.example'), /app itself/);
+  assert.throws(() => checkEvidenceSource('https://cdn.fuse.example/shot.png', 'https://fuse.example'), /app itself/);
+  assert.equal(checkEvidenceSource('https://www.pyth.network/price-feeds/crypto-sol-usd', app), 'https://www.pyth.network/price-feeds/crypto-sol-usd');
+  assert.equal(checkEvidenceSource('https://i.imgur.com/abc.png', app), 'https://i.imgur.com/abc.png');
+  assert.throws(() => checkEvidenceSource('http://pyth.network/x', app), /HTTPS/);
+});
+test('v2.5.2 submission checker runs the evidence check before anything else', async () => {
+  const src = await readFile(new URL('../scripts/predict-submission-check.mjs', import.meta.url), 'utf8');
+  assert.match(src, /checkEvidenceSource\(input\.resolutionEvidenceUrl, origin\.href\)/);
+});
+test('v2.5.2 the published devnet event is valid, hosted as Fuse, and finds its market from the vault', async () => {
+  const { parseEvents } = await import('../src/predict/events.mjs');
+  const [event] = parseEvents(JSON.parse(await readFile(new URL('../events.devnet.json', import.meta.url), 'utf8')));
+  assert.equal(event.host, 'Fuse');
+  assert.equal(event.hostUrl, null);
+  assert.ok(event.vaultPda);
+  assert.ok(!event.marketPda, 'no hand-entered market: the page reads it from the vault after launch');
+});
+
+// ---- v2.5.3: the proof must belong to the featured event -----------------------------------------
+import { checkSameEvent } from '../src/predict/lifecycle-proof.mjs';
+import { normalizeEvent } from '../src/predict/events.mjs';
+const FEATURED_VAULT = 'Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY', SMOKE_VAULT = '8dfkGhuEPDxmVWGJLDJb6c8QXf54AXz1kgfh2cYjkGPz';
+const EVIDENCE = 'https://i.imgur.com/pyth-sol-usd-2026-12-06T000000Z.png';
+const featured = { slug: 'sol-above-200-sunday', title: 'SOL', vaultPda: FEATURED_VAULT, marketPda: null, resolutionEvidenceUrl: EVIDENCE };
+
+test('v2.5.3 the smoke-test proof cannot be attached to the featured event', async () => {
+  const smoke = JSON.parse(await readFile(new URL('../predict-lifecycle-smoke-test.json', import.meta.url), 'utf8'));
+  assert.equal(smoke.vaultPda, SMOKE_VAULT);
+  assert.throws(() => checkSameEvent(featured, { ...smoke, resolutionEvidenceUrl: EVIDENCE }), /not the featured event's vault/);
+});
+
+test('v2.5.3 same-event check: vault, market and published evidence must all match', () => {
+  const input = { vaultPda: FEATURED_VAULT, marketPda: M, resolutionEvidenceUrl: EVIDENCE };
+  assert.deepEqual(checkSameEvent(featured, input), { slug: featured.slug, title: 'SOL', vaultPda: FEATURED_VAULT, resolutionEvidenceUrl: EVIDENCE });
+  assert.throws(() => checkSameEvent(null, input), /Featured event not found/);
+  assert.throws(() => checkSameEvent({ ...featured, marketPda: OTHER }, input), /not the featured event's market/);
+  assert.throws(() => checkSameEvent({ ...featured, resolutionEvidenceUrl: null }, input), /Publish the resolution evidence on the event page/);
+  assert.throws(() => checkSameEvent(featured, { ...input, resolutionEvidenceUrl: 'https://i.imgur.com/other.png' }), /differs from the one the event page shows/);
+  assert.throws(() => checkSameEvent({ ...featured, vaultPda: null }, input), /not the featured event's vault/);
+});
+
+test('v2.5.3 events accept a published https resolution evidence link and nothing else', () => {
+  const base = { slug: 'final', title: 'T', rule: 'R', resultSource: { label: 'Pyth', url: 'https://pyth.network' }, vaultPda: FEATURED_VAULT, closesAt: '2026-12-06T00:00:00Z' };
+  assert.equal(normalizeEvent(base).resolutionEvidenceUrl, null);
+  assert.equal(normalizeEvent({ ...base, resolutionEvidenceUrl: EVIDENCE }).resolutionEvidenceUrl, EVIDENCE);
+  assert.throws(() => normalizeEvent({ ...base, resolutionEvidenceUrl: 'http://x.example/a.png' }), /resolutionEvidenceUrl must be a public https url/);
+  assert.throws(() => normalizeEvent({ ...base, resolutionEvidenceUrl: 'javascript:alert(1)' }), /resolutionEvidenceUrl/);
+});
+
+test('v2.5.3 submission checker requires the featured event slug and runs the same-event check', async () => {
+  const src = await readFile(new URL('../scripts/predict-submission-check.mjs', import.meta.url), 'utf8');
+  assert.match(src, /PREDICT_EVENT_SLUG/);
+  assert.match(src, /checkSameEvent\(\(await getJson\(eventUrl\)\)\.event, input\)/);
+  assert.ok(src.indexOf('checkSameEvent(') < src.indexOf('verifyLifecycle({'), 'checked before the onchain lifecycle run');
+});
+
+test('v2.5.3 manifest and simulation record agree on the check count', async () => {
+  const manifest = JSON.parse(await readFile(new URL('../SUBMISSION_MANIFEST.json', import.meta.url), 'utf8'));
+  const record = await readFile(new URL('../docs/LIFECYCLE_SIMULATION.md', import.meta.url), 'utf8');
+  const [, passed, total] = record.match(/(\d+)\/(\d+) checks passed/);
+  assert.equal(Number(total), manifest.lifecycleSimulation.checks);
+  assert.equal(Number(passed), manifest.lifecycleSimulation.passed);
+  assert.equal(manifest.featuredEvent.vaultPda, FEATURED_VAULT);
+});

@@ -1,17 +1,17 @@
-# Fuse v2.3.0 lifecycle rehearsal
+# Fuse v2.5.3 lifecycle rehearsal
 
-Recorded on 1 December 2026 with `npm run sim` on Node 24.22.3 and Rust 1.100.1. The sponsor’s pinned Rust program ran natively in Solana ProgramTest. ProgramTest account data and transaction metadata were used to exercise the same evidence rules as the public submission checker. See the [simulator README](../tools/lifecycle-sim/README.md) for harness details.
+Recorded on 2 December 2026 with `npm run sim` (v2.5.3). The sponsor’s pinned Rust program ran natively in Solana ProgramTest. ProgramTest account data and transaction metadata were used to exercise the same evidence rules as the public submission checker. See the [simulator README](../tools/lifecycle-sim/README.md) for harness details.
 
 ## Result
 
 ```text
-PREDICT program GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y running natively in solana-program-test · chain clock 2026-12-01T10:31:00.000Z
+PREDICT program GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y running natively in solana-program-test · chain clock 2026-12-02T15:45:41.000Z
 PASS  vault created via send.createVault
 PASS  two commitments recorded (YES 120 + NO 80 mUSDC)  (vault fields: authority, vaultId, collateralMint, name, commitEndTs, marketEndTs, yesTotal, noTotal, commitCount, minTotal, launched, winningPriceBps, market, lpPosition, bump, launchExcessYes, launchExcessNo, reserved)
 PASS  well-funded vault refuses launch while commitments are open  (CommitPhaseNotEnded)
 PASS  underfunded vault refuses launch after commitments close  (VaultBelowMinTotal)
 PASS  underfunded vault returns the full 5 mUSDC commitment
-PASS  market launched by a non-creator payer; authority is the vault creator  (65kKJ8tQGtW4v3sAczA3UrwDUrztoBp6bfGcJaEJh8KQ)
+PASS  market launched by a non-creator payer; authority is the vault creator  (DMZuHzzfhUoR94QEJTr94skGaCTLUUzbkCNCDdG79K22)
 PASS  opening YES price reflects commitments (120 YES / 80 NO)  (YES 60.00%)
 PASS  alice buys YES for 25.000000 mUSDC: finalized + attested receipt
 PASS    buy quote never overstates the fill and is within 10 ppm of it  (quoted 39.494658, got 39.494842, Δ 184 raw)
@@ -45,19 +45,20 @@ PASS  standings result for bob equals the wallet's actual on-chain mUSDC change 
 PASS  carol’s uncounted trades (over-spend, replay) are excluded from her result  (counted buys 1)
 PASS  scoreboard counts 3 buys and 2 sells from 3 wallets  ({"buys":3,"sells":2,"wallets":3})
 PASS  submission evidence: alice’s sell passes the independent sell check
+PASS  proof pack traction is scoped to the featured market, with estimated and observed fees kept apart  ({"swaps":5,"volume":69.282423,"fees":{"estimatedMUsdc":1.391478,"estimateBasis":"ESTIMATE_NOT_EXACT_CHAIN_FEE_TRANSFER","observedDaoMUsdc":0.695738,"observedDaoFeeTransactions":5}})
 PASS  full submission proof validates the vault-to-claim sequence and committer payout  (13 transactions; opening YES 60%; LP payout 117.614671 mUSDC)
-36/37 checks passed
+37/37 checks passed
 ```
 
 ## Release verification
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Node tests | 222/222 passed | Includes Devnet-only failover and incomplete-history ranking |
-| PREDICT lifecycle | 37/37 passed | Local Solana runtime, including 13 verified lifecycle transactions |
-| Browser | 8/8 passed | Funding, trading, closed and resolved at 390 px and 1,440 px, using accounts captured from ProgramTest |
-| Frontend | Syntax check and production build passed | The largest compressed JS chunk is approximately 184 kB |
-| Live Devnet preflight | Passed | RPC identity, executable sponsor program and readable receipt store |
-| Live submission proof | Pending | Requires a public same-build deployment, finalized lifecycle transactions, and demo video |
+| Node tests | 253/253 passed | v2.5.3, including the submission checker's same-event, evidence-source, repository and market-scope rules |
+| PREDICT lifecycle | 37/37 passed | Local Solana runtime, 13 verified lifecycle transactions, featured-market traction |
+| Browser | Passed | Phone-sized event page: backing → launching → opening → live in the same tab against a staged launch with two failed market reads; on-chain record panel |
+| Frontend | Syntax check and production build passed | |
+| Live Devnet smoke test | Reported by the team, not verified here | `predict-lifecycle-smoke-test.json`, vault `8dfkGh…`; not the featured event and not traction |
+| Live submission proof | Pending | Featured event `sol-above-200-sunday` (vault `Bo9ko8…`): finalized lifecycle, published Pyth evidence, demo video |
 
 The local simulation uses test wallet identities and a mock Metaplex CPI. The browser check used captured program accounts and did not send transactions. Run the hosted faucet, signing and settlement flow before submitting. Simulator transactions and wallet counts represent rehearsal activity.

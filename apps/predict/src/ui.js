@@ -925,6 +925,7 @@ async function bootEvent() {
   $('eventRule').textContent = activeEvent.rule;
   $('eventSource').textContent = `${activeEvent.resultSource.label} ↗`;
   $('eventSource').href = activeEvent.resultSource.url;
+  if (activeEvent.resolutionEvidenceUrl) $('eventEvidence').href = activeEvent.resolutionEvidenceUrl;
   const link = eventLink();
   $('eventLinkText').textContent = link.replace(/^https?:\/\//, '');
   renderWalletOpen(); setTimeout(renderWalletOpen, 1500); // extensions can inject a moment after load
@@ -1039,6 +1040,8 @@ function renderEvent() {
   if (!activeEvent) return;
   const { vault, market, marketPda, phase } = eventState();
   if (marketPda && !market) void eventMarketSync.sync(marketPda);
+  const showEvidence = phase === 'resolved' && Boolean(activeEvent.resolutionEvidenceUrl);
+  $('eventEvidenceLabel').hidden = !showEvidence; $('eventEvidenceRow').hidden = !showEvidence;
   if (market) {
     $('eventMarketLink').href = `https://solscan.io/account/${encodeURIComponent(market.marketPda)}?cluster=devnet`;
     void loadEventRecord(market.marketPda);

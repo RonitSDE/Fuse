@@ -1,3 +1,51 @@
+# Fuse v2.5.3: the proof must be the featured event's
+
+Product features are frozen from here. This release only tightens the submission evidence.
+
+## Same-event check in `npm run predict:submission`
+- New required `PREDICT_EVENT_SLUG`. The checker loads that event from the deployed app and refuses the proof unless the proof's vault is the event's vault (and its market, if the catalog names one). The existing onchain check then confirms that vault launched that market, so a valid smoke-test proof can't be attached to a different event.
+- The event page must publish the resolution evidence, and the proof must use the same link. The proof pack records the event (slug, title, vault, evidence) and its public event URL.
+
+## Resolution evidence on the event page
+- Events accept an optional `resolutionEvidenceUrl` (https only). After resolution the event page shows "Settled on: Resolution evidence ↗" next to the official result source.
+- For the SOL event: save the Pyth SOL/USD reading at 00:00:00 UTC on 6 December (a timestamped screenshot hosted off the Fuse domain, or a timestamped Pyth price-update link), add it to the event, then build the proof.
+
+## Smoke test separated from submission evidence
+- `predict-lifecycle-input.json` is renamed `predict-lifecycle-smoke-test.json` and labelled as the team's run on vault `8dfkGh…`. The checker refuses it for the featured event.
+
+## Numbers that agree
+- `docs/LIFECYCLE_SIMULATION.md` was still the v2.3.0 log, and an earlier text replacement had left it reading "36/37" next to a manifest saying 36. It is re-recorded from a fresh v2.5.3 run (37/37), the manifest says 37/37, and a test now fails if they disagree. The release table lists only what was verified for this version.
+- `SUBMISSION_MANIFEST.json` gains `featuredEvent`, `participants` (people, trading addresses and team/test addresses kept apart) and `smokeTest` (labelled as not traction).
+
+## Verified here
+- 253 tests pass; app check and build pass; lifecycle simulation 37/37. Live devnet still unverified from here.
+
+---
+
+# Fuse v2.5.2: evidence and identity fixes on the deployed build
+
+Based on the current repo (includes the dev's clearer trade-blocker messages in `ui.js`).
+
+## Resolution evidence must be the outside source
+- `npm run predict:submission` now refuses a `resolutionEvidenceUrl` that points at the app's own domain (or a subdomain of it). The evidence must be the source the market resolved from: the Pyth price reading, an official results page, or a screenshot of either.
+- **Action:** the smoke-test input (now `predict-lifecycle-smoke-test.json`) still links `kult-fuse.onrender.com/?market=4h6h…`, so the checker will stop on it until that link is replaced with the real evidence for that market's resolution.
+
+## The live event
+- `events.devnet.json`: host is now "Fuse" (no `kult-fuse` host link), and the hand-entered `marketPda` is removed. The page reads the launched market from vault `Bo9k…`, so it can't show a different market by mistake. The rule now says the evidence link will be a screenshot of the Pyth price at 00:00:00 UTC.
+- **Action:** copy it to `/var/data/events.json` (after `npm run predict:events:check events.devnet.json`).
+
+## Identity
+- `render.yaml` keeps the service name `kult-fuse` on purpose, with a comment explaining why. Render matches blueprint services by name, so renaming would create a new service without the existing disk of receipts and events. For a standalone address, add a custom domain for Fuse in Render and use it as `PUBLIC_URL`.
+
+## Housekeeping
+- `SOURCE_MANIFEST.sha256` regenerated for this tree; `contracts/fuse-anchor/target/` (a build artifact, already in `.gitignore`) is not included.
+
+## Verified here
+- 248 tests pass (3 new); app check and build pass; lifecycle simulation 37/37.
+- Live devnet transactions and the deployed site were not verified from here (the site blocks automated fetching and devnet isn't reachable from the build machine). The proof is the dev's `npm run predict:submission` output.
+
+---
+
 # Fuse v2.5.1: submission safeguards
 
 ## The proof pack uses the featured market's own numbers

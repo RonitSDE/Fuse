@@ -31,12 +31,14 @@ export function normalizeEvent(raw) {
   const closesAt = Date.parse(e.closesAt);
   if (!Number.isFinite(closesAt)) throw new Error(`${where}: closesAt must be an ISO date, e.g. 2026-12-07T00:00:00Z`);
   if (e.nextEventSlug != null && !SLUG.test(String(e.nextEventSlug))) throw new Error(`${where}: nextEventSlug is not a valid slug`);
+  if (e.resolutionEvidenceUrl != null && !httpsUrl(e.resolutionEvidenceUrl)) throw new Error(`${where}: resolutionEvidenceUrl must be a public https url (the timestamped source reading or a screenshot of it)`);
   return {
     slug: e.slug, title: e.title.trim(), rule: e.rule.trim(),
     host: e.host?.trim() || null, hostUrl: e.hostUrl ? httpsUrl(e.hostUrl) : null,
     resultSource: { label: e.resultSource.label.trim(), url: sourceUrl },
     marketPda: e.marketPda || null, vaultPda: e.vaultPda || null,
-    closesAt: new Date(closesAt).toISOString(), nextEventSlug: e.nextEventSlug || null
+    closesAt: new Date(closesAt).toISOString(), nextEventSlug: e.nextEventSlug || null,
+    resolutionEvidenceUrl: e.resolutionEvidenceUrl ? httpsUrl(e.resolutionEvidenceUrl) : null
   };
 }
 

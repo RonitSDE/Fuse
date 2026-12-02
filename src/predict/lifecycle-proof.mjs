@@ -222,3 +222,31 @@ export async function checkRepository({ url, sha, fetchImpl = fetch }) {
   }
   return { repositoryUrl: repo.href.replace(/\/$/, ''), commitUrl: null };
 }
+
+// The resolution evidence has to be the outside result source (a price feed reading, an official
+// results page, a screenshot of either), not a page of the app that resolved the market.
+export function checkEvidenceSource(evidenceUrl, publicUrl) {
+  const evidence = httpsUrl(evidenceUrl, 'resolutionEvidenceUrl');
+  const app = httpsUrl(publicUrl, 'PUBLIC_URL');
+  const appHost = app.hostname.replace(/^www\./, ''), evidenceHost = evidence.hostname.replace(/^www\./, '');
+  if (evidenceHost === appHost || evidenceHost.endsWith('.' + appHost)) {
+    fail(`resolutionEvidenceUrl points at the app itself (${evidence.hostname}); link the outside result source the market resolved from`);
+  }
+  return evidence.href;
+}
+
+// The proof must be for the event judges will open. The public event's vault (and market, if the
+// catalog names one) must be the proof's, and the evidence link the event page shows must be the one
+// in the proof. verifyLifecycle then checks onchain that this vault launched this market.
+export function checkSameEvent(event, input) {
+  if (!event?.slug) fail('Featured event not found on PUBLIC_URL; check PREDICT_EVENT_SLUG and the live events file');
+  if (!event.vaultPda || event.vaultPda !== input.vaultPda) {
+    fail(`Proof vault ${String(input.vaultPda).slice(0, 6)}… is not the featured event's vault ${String(event.vaultPda).slice(0, 6)}…; build the proof from the event's own lifecycle`);
+  }
+  if (event.marketPda && event.marketPda !== input.marketPda) fail("Proof market is not the featured event's market");
+  if (!event.resolutionEvidenceUrl) fail('Publish the resolution evidence on the event page (resolutionEvidenceUrl in the events file) before building the proof');
+  if (event.resolutionEvidenceUrl !== new URL(input.resolutionEvidenceUrl).href) {
+    fail('resolutionEvidenceUrl in the proof differs from the one the event page shows');
+  }
+  return { slug: event.slug, title: event.title, vaultPda: event.vaultPda, resolutionEvidenceUrl: event.resolutionEvidenceUrl };
+}

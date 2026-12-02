@@ -1,6 +1,6 @@
 {
   "name": "Fuse \u2014 PREDICT Prediction Arena",
-  "version": "2.5.1",
+  "version": "2.5.3",
   "status": "DEVNET_RELEASE_CANDIDATE_LIVE_PROOF_PENDING",
   "primaryProtocol": "PREDICT pm-AMM",
   "chain": "solana-devnet",
@@ -11,6 +11,12 @@
   "demoVideo": null,
   "buildSha": null,
   "featuredMarketPda": null,
+  "featuredEvent": {
+    "slug": "sol-above-200-sunday",
+    "vaultPda": "Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY",
+    "marketPda": null,
+    "resolutionEvidenceUrl": null
+  },
   "independentVerifiedSwaps": 0,
   "independentVerifiedWallets": 0,
   "onchainMUsdcVolume": 0,
@@ -30,12 +36,23 @@
   "attribution": "FUSE_API_ATTESTED",
   "finalizedSwaps": 0,
   "verifiedTradingAddresses": 0,
+  "participants": {
+    "note": "Fill from the proof pack and your own records. People are not wallet addresses: count each person once, and list team/test wallets separately.",
+    "people": null,
+    "tradingAddresses": null,
+    "teamAndTestAddresses": null
+  },
   "lifecycleSimulation": {
     "tool": "tools/lifecycle-sim",
     "result": "docs/LIFECYCLE_SIMULATION.md",
-    "checks": 36,
-    "passed": 36,
+    "checks": 37,
+    "passed": 37,
     "environment": "Pinned PREDICT program compiled natively in solana-program-test with SPL Token, ATA and Memo; includes the shared submission verifier. Live Devnet evidence is recorded separately in lifecycleProof."
   },
-  "standingsEndpoint": "/api/predict/standings?market=<market address>"
+  "standingsEndpoint": "/api/predict/standings?market=<market address>",
+  "smokeTest": {
+    "file": "predict-lifecycle-smoke-test.json",
+    "vaultPda": "8dfkGhuEPDxmVWGJLDJb6c8QXf54AXz1kgfh2cYjkGPz",
+    "note": "Team-run lifecycle on the deployed app; not traction and not the featured event."
+  }
 }
