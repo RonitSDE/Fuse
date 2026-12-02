@@ -4,7 +4,36 @@ An independent organizer gives their audience one link or QR code. Spectators ge
 
 Built on the [$PREDICT pm-AMM](https://predict-pm-amm.dev/) on Solana devnet. All collateral is test mUSDC.
 
-**v2.5.0 devnet release candidate.** The hosted event, live lifecycle receipts and participant activity are pending. Follow the [deployment and submission handoff](docs/PREDICT_V2_WINNING_HANDOFF.md). Submission copy: [docs/SUBMISSION_COPY.md](docs/SUBMISSION_COPY.md).
+**v2.5.3 devnet release candidate.** The hosted event and its live lifecycle receipts are pending; they will be linked below once the community event has run. Deployment checklist: [docs/PREDICT_V2_WINNING_HANDOFF.md](docs/PREDICT_V2_WINNING_HANDOFF.md). Submission copy: [docs/SUBMISSION_COPY.md](docs/SUBMISSION_COPY.md).
+
+## Try it in two minutes
+
+Open the event link on a phone or desktop. Everything is devnet test money.
+
+| Step | What to do | What you should see |
+|---|---|---|
+| 1 | Open `/?event=<slug>` | The question, the exact resolution rule, the result source, the close time and the live odds |
+| 2 | Tap **Get test funds** | A test wallet saved in your browser, funded with devnet mUSDC |
+| 3 | Pick YES or NO and an amount | A quote with the fee and the minimum you will receive |
+| 4 | Approve | A finalized receipt linked to its Solana transaction |
+| 5 | Try a trade over your limit or balance | The button says why ("Not enough mUSDC", "Over the trade limit") and nothing is sent |
+| 6 | Sell, or wait for the close | Standings update; after resolution, **Claim** pays winning tokens 1 mUSDC each |
+
+## Receipts
+
+Each claim below will link to a finalized devnet transaction, served live at `/api/predict/lifecycle` on the hosted app.
+
+| Claim | Evidence |
+|---|---|
+| A community vault funded the opening odds | Pending: vault creation and commitment transactions |
+| The vault launched a pm-AMM market | Pending: launch transaction |
+| Spectators bought YES and NO, and sold | Pending: attested buy and sell transactions |
+| The creator resolved the market and winners claimed | Pending: resolution and claim transactions |
+
+| Program | Devnet address |
+|---|---|
+| PREDICT pm-AMM | [`GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y`](https://solscan.io/account/GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y?cluster=devnet) |
+| Fuse (perps lab only) | [`C43aRCCQyAw28vCZ4GRTr8yPt7dTc8CbiY26VdZRRcEv`](https://solscan.io/account/C43aRCCQyAw28vCZ4GRTr8yPt7dTc8CbiY26VdZRRcEv?cluster=devnet) |
 
 ## The event page
 
@@ -15,6 +44,23 @@ The organizer adds the event to the catalog (question, exact resolution rule, of
 - **Standings and settlement.** Leaders update as trades finalize; after the close the page switches to results and claims. A **Next event** link carries players into the following round, and how many come back is the metric that matters.
 
 ## How it works
+
+```mermaid
+sequenceDiagram
+    participant C as Committers
+    participant V as PREDICT vault
+    participant S as Spectator (phone)
+    participant F as Fuse server
+    participant M as PREDICT market
+    C->>V: commit mUSDC (become LPs)
+    V->>M: launch at the committed price
+    S->>F: trade intent (wallet, market, side, amount, min out)
+    F-->>S: short-lived HMAC attestation
+    S->>M: signed swap + attestation memo
+    F->>M: read the finalized transaction
+    F-->>S: receipt counts toward standings
+    M->>S: claim after the creator resolves
+```
 
 1. **Fund.** Participants commit mUSDC to a PREDICT Commitment Vault. Committers become the market's liquidity providers; a commitment is not a YES/NO position.
 2. **Launch.** Once the vault reaches its target, anyone can launch it. PREDICT opens the pm-AMM market at the price the committers set.
@@ -41,6 +87,32 @@ Swaps reported before finality are finalized by the server in the background, so
 
 `tools/lifecycle-sim` runs the PREDICT program natively inside the Solana runtime (`solana-program-test`, with the real SPL Token, ATA and Memo programs). It drives the whole flow through Fuse's own code: the SDK client's `send.*` calls, the tagged swap builder, the server's attestation, verifier and receipt store, the exact quotes, the LP-exit loop and the standings. See [tools/lifecycle-sim/README.md](tools/lifecycle-sim/README.md).
 
+## Who enforces what
+
+| Rule | Enforced by |
+|---|---|
+| Minimum output on every swap | PREDICT program, on chain |
+| Vault target, commit window, launch | PREDICT program, on chain |
+| Resolution and claims | PREDICT program; the market creator resolves |
+| Per-trade limit, hourly budget, slippage cap | Fuse, in the browser, rechecked after the wallet popup and before broadcast |
+| Which trades count toward standings | Fuse server: HMAC attestation bound to wallet, market, blockhash, side, action, amount and minimum output, valid 120 s, plus the finalized transaction's token movements |
+| Server signing keys | None. Fuse never holds user funds or keys; the attestation key only signs trade reviews |
+
+See [SECURITY.md](SECURITY.md) for the threat model and how to report a problem.
+
+## Repository map
+
+| Path | What it is |
+|---|---|
+| `apps/predict` | The event page (Vite). Wallets, quotes, trade blockers, standings, claims |
+| `src/predict` | Server side of PREDICT: attestation, receipt verification, standings, lifecycle proof, events catalog |
+| `src/http` | Node HTTP server and rate-limited public verification |
+| `scripts` | Preflight, events check, submission check, vault and market tooling |
+| `tools/lifecycle-sim` | Runs the real PREDICT program in `solana-program-test` through Fuse's own code |
+| `tests` | `node --test` suite |
+| `contracts/fuse-anchor` | Fuse Anchor program (perps lab only) |
+| `deploy`, `render.yaml` | Docker and Render deployment |
+
 ## Run it
 
 Node 24.
@@ -51,11 +123,12 @@ npm --prefix apps/predict run build
 cp .env.example .env    # set PREDICT_ATTESTATION_KEY (openssl rand -hex 32) and a dedicated devnet RPC
 npm start               # http://localhost:8787
 npm test
+npm run check          # tests + app check, the gate before any push
 ```
 
 Deploy with `render.yaml` or `deploy/Dockerfile`; [docs/PREDICT_V2_WINNING_HANDOFF.md](docs/PREDICT_V2_WINNING_HANDOFF.md) has the full checklist and the demo script.
 
-## Limits, stated plainly
+## Limits, read these before you believe us
 
 - PREDICT markets resolve manually by their creator; there is no oracle.
 - PREDICT has upgrade authority and no third-party audit.
