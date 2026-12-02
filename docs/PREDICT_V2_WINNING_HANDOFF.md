@@ -1,6 +1,16 @@
-# Fuse v2.4.1 Devnet handoff
+# Fuse v2.5.0 Devnet handoff
 
-Before deploying, run `npm run sim` once if you have Rust installed. It exercises the whole flow against the real PREDICT program in the Solana runtime (36 checks; see `tools/lifecycle-sim/README.md`). The recorded result is in `docs/LIFECYCLE_SIMULATION.md`.
+**Deadline:** submissions close Tuesday 8 December, 4:00 pm ET (1:00 am Wednesday 9 December, Dubai). Judges score what was built during the hackathon, so the live event and its traction matter most.
+
+| By | Done |
+| --- | --- |
+| Thu 3 Dec | Deployed, smoke-tested event (launch → live in the same tab, one buy, one sell) |
+| Fri 4 Dec | Real event published with an independent organizer; vault open for backing |
+| Sat–Sun | Event runs: launch, trading, resolution, claims; record the demo during it |
+| Mon 7 Dec | `npm run predict:submission` passes; submission copy filled from the proof pack |
+| Tue 8 Dec | Submit before 4:00 pm ET |
+
+Before deploying, run `npm run sim` once if you have Rust installed. It exercises the whole flow against the real PREDICT program in the Solana runtime (37 checks; see `tools/lifecycle-sim/README.md`). The recorded result is in `docs/LIFECYCLE_SIMULATION.md`.
 
 ## Deploy the public build
 
@@ -27,11 +37,13 @@ Set these values before the build and preflight.
 | `VITE_DEVNET_RPC` | Browser-safe HTTPS Devnet RPC with CORS and WebSocket access. Values compiled with the `VITE_` prefix are public. |
 | `PREDICT_ATTESTATION_KEY` | Stable server secret generated with `openssl rand -hex 32`. Keep it in server settings only. Retain the same key throughout the run and across restarts. |
 | `DATA_DIR`, `PREDICT_RECEIPTS_FILE` | Writable persistent locations. Back up the receipt file and retain it across deploys. |
-| `BUILD_SHA` | Deployed 40-character Git commit. Render can expose it through `RENDER_GIT_COMMIT`. |
+| `BUILD_SHA` | Leave unset on Render: the app reports `RENDER_GIT_COMMIT`, which wins even if `BUILD_SHA` is set. Set `BUILD_SHA` on Docker/other hosts, and on the machine running `npm run predict:submission` (to the commit Render deployed). |
+| `PREDICT_REPO_URL` | Only for `npm run predict:submission`: the public repository. On GitHub the deployed commit must be pushed there. |
 | `VITE_FEATURED_VAULTS` | Featured vault PDA for judges. The app also supports `/?vault=<PDA>#vaults`. |
 | `VITE_FEATURED_MARKETS` | Optional featured PREDICT market PDA after launch. The vault links directly to its launched market. |
 | `PUBLIC_URL` | Public HTTPS app origin. |
 | `PREDICT_LIFECYCLE_FILE` | Optional path on the persistent disk for the verified proof pack. |
+| `PREDICT_EVENTS_FILE` | `/var/data/events.json` (set in `render.yaml`). The event catalog; edits go live within 5 seconds. |
 
 The pinned sponsor SDK is `@pm-amm/sdk@0.2.0`. Confirm the public `/api/predict/config` reports the expected Git commit and finalized scoring. Check `/api/predict/ready` separately for Devnet RPC identity, deployed executable program, and receipt readability.
 
@@ -52,7 +64,7 @@ A first Devnet run can use a 20 mUSDC funding target and a 10-minute commitment 
 
 ## Generate the evidence
 
-Copy `docs/predict-lifecycle.example.json` outside the source tree and fill its addresses, transaction signatures and public resolution evidence URL. `swaps` holds buys only (YES and NO, two or more wallets); `sell` holds one finalized Fuse sell on the same market, verified on its own. For the committer payout, replace `null` with an object containing `allocation`, `residuals`, and `claim` signatures from one of the supplied committing wallets. A participant’s journal records the signatures separately. Set `PREDICT_LIFECYCLE_INPUT`, `PREDICT_VIDEO_URL`, `PUBLIC_URL` and `BUILD_SHA`. Run:
+Copy `docs/predict-lifecycle.example.json` outside the source tree and fill its addresses, transaction signatures and public resolution evidence URL. `swaps` holds buys only (YES and NO, two or more wallets); `sell` holds one finalized Fuse sell on the same market, verified on its own. For the committer payout, replace `null` with an object containing `allocation`, `residuals`, and `claim` signatures from one of the supplied committing wallets. A participant’s journal records the signatures separately. Set `PREDICT_LIFECYCLE_INPUT`, `PREDICT_VIDEO_URL`, `PREDICT_REPO_URL` (the public repo; on GitHub the deployed commit must be pushed there), `PUBLIC_URL` and `BUILD_SHA` (the commit Render deployed). The checker uses the featured market's own stats, not arena totals, and writes its traction (finalized swaps, buys, sells, addresses, volume, estimated fees and DAO fees observed onchain, kept separate) into the proof pack. Run:
 
 ```bash
 npm run predict:submission
@@ -62,7 +74,9 @@ The gate requires a public app reporting the same SHA, a reachable video URL, an
 
 The check measures distinct signed addresses and video URL availability. Report real participant count, finalized swap count and mUSDC volume for the featured market and label internal activity separately. Export a backup of the receipt store and proof pack. Review tester independence, recording contents, settlement source and UX manually. The thresholds are local submission requirements. See the [PREDICT builder kit](https://predict-pm-amm.dev/hackathon.md).
 
-## Perps lab (Jupiter signal)
+## Perps lab (optional, not part of the submission)
+
+The perps lab is not linked from the event app and should not appear in the demo or submission. Skip this section unless you want it running for your own testing.
 
 1. **Region.** Deploy in Frankfurt (`render.yaml` sets it). Jupiter's Prediction API blocks US and South Korean IPs. Render can't change a service's region: if the existing service is in a US region, create a new one from `render.yaml` and copy the data disk first (it holds the PREDICT receipts and the perps run).
 2. **Key.** Set `JUPITER_API_KEY` (keyless access is 0.5 requests per second).
@@ -71,10 +85,12 @@ The check measures distinct signed addresses and video URL availability. Report 
 
 ## Run a hosted event
 
-1. **Pick a question anyone can check, closing before judging.** A price threshold with a fixed close works best: the odds move all week and the result is public. For example, "Will SOL close above $X at 00:00 UTC on <date>?", resolved from Pyth SOL/USD. Write the exact rule before the vault opens.
-2. **Create the vault** (`npm run predict:vault:create`) and copy `docs/events.example.json` to `events.json` with the question, rule, result source, close time and `vaultPda`. Add `marketPda` after launch (the page also picks it up from the vault automatically). `PREDICT_EVENTS_FILE` points elsewhere if needed. Edits go live within 5 seconds, no restart.
-3. **Share `/?event=<slug>`** in the community chat, and put the QR code from the page on the stream or slide. The arena's home page also shows a "Live event" chip that links to it.
-4. **Resolve** from the stated source, post the evidence link, then let winners and LPs claim from the same page. Set `nextEventSlug` to carry players into the next round.
+1. **Pick an organizer and a question anyone can check, closing before judging.** The submission is about independent organizers, so run it with one who isn't KULT: a race, match, tournament or live show whose result is published publicly. Write the exact rule and the official result source before the vault opens. A price threshold ("Will SOL close above $X at 00:00 UTC on <date>?", resolved from Pyth SOL/USD) is the fallback if no organizer is ready in time.
+2. **Create the vault** from your own machine with the builder keypair (`npm run predict:vault:create`), never on the server. Copy `docs/events.example.json` to `events.json` and fill in the question, rule, result source, close time and the real `vaultPda`. Don't add `marketPda`: the page reads the launched market from the vault.
+3. **Check and publish.** Run `npm run predict:events:check events.json`; one bad entry hides every event. Upload the file to `/var/data/events.json` (Render Shell), then open `/api/predict/event?slug=<slug>` to confirm. Edits go live within 5 seconds, no restart.
+4. **Share `/?event=<slug>`** in the organizer's community chat while backing is open, and put the QR code from the page on the stream or venue screen. The arena's home page also shows a "Live event" chip that links to it.
+5. **Launch.** When backing closes and the target is met, run `npm run predict:vault:launch`. Keep the event page open on a phone: it should show "Opening trading…" and then live trading without a reload. Film this for the demo.
+6. **Resolve** from the stated source, post the evidence link, then let winners and LPs claim from the same page. Set `nextEventSlug` to carry players into the next round.
 
 ## Operator notes
 

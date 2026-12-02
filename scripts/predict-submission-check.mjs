@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { Connection, PublicKey } from '@solana/web3.js';
 import { assertDevnet } from '../src/predict/network.mjs';
-import { httpsUrl, isFuseHomepage, validateLifecycleInput, verifyLifecycle } from '../src/predict/lifecycle-proof.mjs';
+import { checkRepository, httpsUrl, isFuseHomepage, marketTraction, validateLifecycleInput, verifyLifecycle } from '../src/predict/lifecycle-proof.mjs';
 import { rpcList, connectionConfig } from '../src/predict/rpc-fallback.mjs';
 import { DEVNET_MUSDC, PROGRAM_ID, RPC_DEFAULT } from '../src/predict/policy.mjs';
 
@@ -21,14 +21,20 @@ async function main() {
   const video = httpsUrl(process.env.PREDICT_VIDEO_URL, 'PREDICT_VIDEO_URL');
   const sha = process.env.BUILD_SHA;
   if (!/^[a-f0-9]{40}$/.test(sha ?? '')) fail('Set BUILD_SHA to the deployed Git commit');
+  if (!process.env.PREDICT_REPO_URL) fail('Set PREDICT_REPO_URL to the public repository (the PREDICT bounty requires one)');
   const file = process.env.PREDICT_LIFECYCLE_INPUT;
   if (!file) fail('Set PREDICT_LIFECYCLE_INPUT to the signed lifecycle evidence JSON');
   const input = JSON.parse(await readFile(file, 'utf8'));
   validateLifecycleInput(input);
 
-  const [config, stats] = await Promise.all([
-    getJson(new URL('/api/predict/config', origin)), getJson(new URL('/api/predict/stats', origin))
+  // Stats for the featured market only: arena-wide totals would let other markets' trades count.
+  const statsUrl = new URL('/api/predict/stats', origin);
+  statsUrl.searchParams.set('market', input.marketPda);
+  const [config, stats, arena, repository] = await Promise.all([
+    getJson(new URL('/api/predict/config', origin)), getJson(statsUrl), getJson(new URL('/api/predict/stats', origin)),
+    checkRepository({ url: process.env.PREDICT_REPO_URL, sha })
   ]);
+  const traction = marketTraction(stats, input.marketPda);
   if (config.buildSha !== sha || config.network !== 'devnet' || config.programId !== PROGRAM_ID ||
       config.collateralMint !== DEVNET_MUSDC || config.scoringCommitment !== 'finalized' ||
       config.attribution !== 'FUSE_API_ATTESTED') fail('Deployed build or proof configuration mismatch');
@@ -58,12 +64,18 @@ async function main() {
   });
   const proof = {
     schema: 'kult-fuse-devnet-lifecycle-v2', buildSha: sha, network: 'devnet', programId: PROGRAM_ID,
-    collateralMint: DEVNET_MUSDC, publicUrl: origin.href, videoUrl: video.href,
-    verifiedAt: new Date().toISOString(), ...lifecycle
+    collateralMint: DEVNET_MUSDC, publicUrl: origin.href, videoUrl: video.href, ...repository,
+    verifiedAt: new Date().toISOString(), ...lifecycle,
+    marketTraction: traction,
+    arenaTotals: { basis: 'ALL_MARKETS_CONTEXT_ONLY', finalizedSwaps: arena.finalizedSwaps, tradingAddresses: arena.uniqueTradingWallets, mUsdcVolume: arena.mUsdcVolume }
   };
   const output = process.env.PREDICT_PROOFS_OUT || 'predict-proofs.json';
   await writeFile(output, JSON.stringify(proof, null, 2) + '\n', { flag: 'wx' });
   console.log(`SUBMISSION EVIDENCE PASSED — ${proof.receipts.length} finalized lifecycle transactions. Wrote ${output}.`);
+  const fees = traction.swapFees;
+  console.log(`Featured market: ${traction.finalizedSwaps} finalized swaps (${traction.buys} buys, ${traction.sells} sells) from ${traction.tradingAddresses} addresses, ${traction.mUsdcVolume} mUSDC volume.`);
+  console.log(`Swap fees: ${fees.estimatedMUsdc ?? 'n/a'} mUSDC estimated; ${fees.observedDaoMUsdc ?? 'none'} mUSDC DAO fees observed onchain in ${fees.observedDaoFeeTransactions} transactions.`);
+  console.log(`Repository: ${repository.repositoryUrl}${repository.commitUrl ? ` (deployed commit public: ${repository.commitUrl})` : ''}`);
   console.log('Wallet counts measure distinct addresses. Tester independence and video content require human review.');
 }
 

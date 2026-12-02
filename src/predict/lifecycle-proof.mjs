@@ -183,3 +183,42 @@ export function isFuseHomepage(html) {
   const marker = /<meta\s+[^>]*name=["']fuse-app["'][^>]*>/i.exec(html)?.[0] ?? '';
   return new RegExp(`content=["']${APP_MARKER}["']`, 'i').test(marker) && html.includes('Market lifecycle');
 }
+
+// The featured market's own traction, for the proof pack. Fees are reported two ways and never
+// merged: an estimate from each attested swap, and DAO fee transfers actually observed onchain.
+export function marketTraction(stats, marketPda) {
+  if (!stats || stats.marketPda !== marketPda) fail('Scoreboard stats are not scoped to the featured market');
+  const count = value => (Number.isInteger(value) && value >= 0 ? value : fail('Scoreboard stats are incomplete'));
+  return {
+    marketPda,
+    basis: 'FINALIZED_FUSE_ATTESTED_SWAPS_ON_THIS_MARKET',
+    finalizedSwaps: count(stats.finalizedSwaps), buys: count(stats.buys), sells: count(stats.sells),
+    tradingAddresses: count(stats.uniqueTradingWallets), repeatAddresses: count(stats.repeatTraders ?? 0),
+    mUsdcVolume: Number.isFinite(stats.mUsdcVolume) ? stats.mUsdcVolume : fail('Scoreboard volume unavailable'),
+    swapFees: {
+      estimatedMUsdc: Number.isFinite(stats.feeEstimationMUsdc) ? stats.feeEstimationMUsdc : null,
+      estimateBasis: stats.feeEvidence ?? 'ESTIMATE_NOT_EXACT_CHAIN_FEE_TRANSFER',
+      observedDaoMUsdc: Number.isFinite(stats.observedDaoFeesMUsdc) ? stats.observedDaoFeesMUsdc : null,
+      observedDaoFeeTransactions: Number.isInteger(stats.daoFeeTransactions) ? stats.daoFeeTransactions : 0
+    }
+  };
+}
+
+// The bounty requires a public repo. The URL must be an https repository page that loads without
+// sign-in; on GitHub the deployed commit must also be public in that repo.
+export async function checkRepository({ url, sha, fetchImpl = fetch }) {
+  const repo = httpsUrl(url, 'PREDICT_REPO_URL');
+  const page = await fetchImpl(repo, { redirect: 'follow', signal: AbortSignal.timeout(10000) });
+  await page.body?.cancel?.();
+  if (!page.ok) fail(`Repository ${repo.href} is not publicly reachable (HTTP ${page.status})`);
+  if (repo.hostname === 'github.com') {
+    const [owner, name] = repo.pathname.split('/').filter(Boolean);
+    if (!owner || !name) fail('PREDICT_REPO_URL must point at a GitHub repository, e.g. https://github.com/org/fuse');
+    const commit = new URL(`https://github.com/${owner}/${name.replace(/\.git$/, '')}/commit/${sha}`);
+    const found = await fetchImpl(commit, { redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    await found.body?.cancel?.();
+    if (!found.ok) fail(`Deployed commit ${sha.slice(0, 7)} is not public in ${owner}/${name} (HTTP ${found.status})`);
+    return { repositoryUrl: `https://github.com/${owner}/${name.replace(/\.git$/, '')}`, commitUrl: commit.href };
+  }
+  return { repositoryUrl: repo.href.replace(/\/$/, ''), commitUrl: null };
+}

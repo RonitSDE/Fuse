@@ -22,7 +22,7 @@ import { marketState, sellQuote, buyQuote } from '../../src/predict/pricing.mjs'
 import { runLpExitWith, residualsPending } from '../../src/predict/lp-exit.mjs';
 import { rankPositions } from '../../src/predict/leaderboard.mjs';
 import { verifySellEvidence } from '../../src/predict/evidence.mjs';
-import { verifyLifecycle } from '../../src/predict/lifecycle-proof.mjs';
+import { marketTraction, verifyLifecycle } from '../../src/predict/lifecycle-proof.mjs';
 import { recheckBeforeBroadcast, DEVNET_MUSDC, PROGRAM_ID } from '../../src/predict/policy.mjs';
 import { pinWallet, WalletChangedError } from '../../src/predict/pinned-wallet.mjs';
 
@@ -380,13 +380,24 @@ const ev = verifySellEvidence({ tx: sell.tx, data: Buffer.from(swapIx.data), wal
   market: { marketPda, yesMint: market.yesMint.toBase58(), noMint: market.noMint.toBase58(), endTs: Number(market.endTs) }, launchSlot: 0, receipt: sellReceipt });
 check('submission evidence: alice’s sell passes the independent sell check', ev.side === 'yes');
 
-// Exercise the production lifecycle proof rules using the actual program-test transactions.
+// Exercise the production lifecycle proof rules using the actual program-test transactions, with
+// stats scoped to the featured market the way predict:submission requests them.
+const marketStats = { marketPda, ...(await registry.stats({ market: marketPda })) };
+try {
+  const traction = marketTraction(marketStats, marketPda);
+  check('proof pack traction is scoped to the featured market, with estimated and observed fees kept apart',
+    traction.finalizedSwaps === 5 && traction.buys === 3 && traction.sells === 2 && traction.tradingAddresses === 3 &&
+    'estimatedMUsdc' in traction.swapFees && 'observedDaoMUsdc' in traction.swapFees,
+    JSON.stringify({ swaps: traction.finalizedSwaps, volume: traction.mUsdcVolume, fees: traction.swapFees }));
+} catch (error) {
+  check('proof pack traction is scoped to the featured market, with estimated and observed fees kept apart', false, error.message);
+}
 try {
   const lifecycle = await verifyLifecycle({
     input: { vaultPda: vault.vaultPda, marketPda, createVault: vault.signature, commitments, launch: launched.signature,
       swaps: Object.values(buyResults).map(r => r.signature), sell: sell.signature, resolution, claim: claims.alice,
       resolutionEvidenceUrl: 'https://predict-pm-amm.dev/', committerPayout },
-    stats, fetchVault: address => reader.fetchVault(new PublicKey(address)),
+    stats: marketStats, fetchVault: address => reader.fetchVault(new PublicKey(address)),
     fetchMarket: address => reader.fetchMarket(new PublicKey(address)),
     lookup: signature => txs.get(signature), receiptFor: signature => registry.receipt(signature)
   });

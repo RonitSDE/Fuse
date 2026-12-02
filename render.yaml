@@ -30,6 +30,8 @@ services:
         sync: false
       - key: PREDICT_LIFECYCLE_FILE
         value: /var/data/predict-proofs.json
+      - key: PREDICT_EVENTS_FILE   # event catalog on the persistent disk; edits go live within 5 s (check with npm run predict:events:check)
+        value: /var/data/events.json
       - key: PREDICT_DEVNET_RPC
         sync: false
       - key: PREDICT_DEVNET_RPC_FALLBACK
@@ -57,7 +59,7 @@ services:
       - key: POLICY_FILE
         value: ./policy.example.json
       - key: BUILD_TAG
-        value: fuse-v2.4.0-predict
+        value: fuse-v2.5.1-predict
       - key: AUTO_WORKER
         value: "0"
       - key: FUSE_ADMIN_TOKEN

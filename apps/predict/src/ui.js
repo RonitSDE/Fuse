@@ -5,7 +5,7 @@ import {vaultStatus,vaultOdds} from '../../../src/predict/vault.mjs';
 import {fetchMarketList,refreshMarket,exactQuote,minForBps,ensureWallet,hasLegacyWallet,getWallet,availableWallets,connectWallet,disconnectWallet,restoreWallet,onWalletChange,getMusdcBalance,getOutcomeBalances,connection,buyPrediction,provideLiquidity,claimWinnings,faucet,exactSellQuote,sellPrediction,getOutcomeBalancesRaw,ensureSolForFees,readLpExitState,runLpExit,waitForConfirmation,explorer,fetchVaults,commitToVault,refundVaultCommit,claimVaultLp} from './predict-client.js';
 import { loadTradeSession, saveTradeSession, startTradeSession, withTradeLock } from './trade-session.js';
 import QRCode from 'qrcode';
-import { eventState as computeEventState, eventPollMs, createMarketSync, upsertMarket } from './event-phase.js';
+import { eventState as computeEventState, eventPollMs, createMarketSync, upsertMarket, walletBrowseLinks, formatEventRecord } from './event-phase.js';
 const $=id=>document.getElementById(id);
 const format=(n,digits=2)=>n != null && Number.isFinite(Number(n))?Number(n).toLocaleString('en-US',{maximumFractionDigits:digits}):'—';
 const short=s=>s?`${s.slice(0,5)}…${s.slice(-5)}`:'—';
@@ -927,6 +927,7 @@ async function bootEvent() {
   $('eventSource').href = activeEvent.resultSource.url;
   const link = eventLink();
   $('eventLinkText').textContent = link.replace(/^https?:\/\//, '');
+  renderWalletOpen(); setTimeout(renderWalletOpen, 1500); // extensions can inject a moment after load
   try { $('eventQr').src = `data:image/svg+xml;utf8,${encodeURIComponent(await QRCode.toString(link, { type: 'svg', margin: 0, errorCorrectionLevel: 'M', color: { dark: '#0b1013', light: '#e9f0e9' } }))}`; }
   catch { $('eventQr').hidden = true; }
   if (activeEvent.nextEventSlug) { $('eventNext').hidden = false; $('eventNext').href = `?event=${encodeURIComponent(activeEvent.nextEventSlug)}`; }
@@ -1003,10 +1004,45 @@ function latestEventReceipt(vault, marketPda) {
   return journal().find(e => e.wallet === me && ((marketPda && e.marketPda === marketPda && !e.kind) || (vault && e.kind === 'VAULT_COMMIT' && e.marketPda === vault.vaultPda))) || null;
 }
 
+// Phone users who scanned the QR in their camera app can hop into their wallet's own browser.
+function renderWalletOpen() {
+  const box = $('eventWalletOpen');
+  const injected = availableWallets().some(w => w.installed);
+  const phone = matchMedia('(pointer: coarse)').matches;
+  const links = phone && !injected ? walletBrowseLinks(eventLink()) : [];
+  box.hidden = !links.length;
+  $('eventWalletLinks').replaceChildren(...links.map(l => {
+    const a = document.createElement('a'); a.href = l.href; a.textContent = l.label; a.rel = 'noopener noreferrer'; return a;
+  }));
+}
+
+// The event market's own record: finalized, attested trades, volume, fees and the latest receipts.
+let eventRecordAt = 0, eventRecordFor = null;
+async function loadEventRecord(marketPda) {
+  if (eventRecordFor === marketPda && Date.now() - eventRecordAt < 8000) return;
+  eventRecordFor = marketPda; eventRecordAt = Date.now();
+  try {
+    const res = await fetch(`/api/predict/stats?market=${encodeURIComponent(marketPda)}`, { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+    const rec = res.ok ? formatEventRecord(await res.json()) : null;
+    if (!rec || eventState().marketPda !== marketPda) return;
+    $('recTraders').textContent = rec.traders; $('recTrades').textContent = rec.trades; $('recSplit').textContent = rec.split;
+    $('recVolume').textContent = rec.volume; $('recFees').textContent = rec.fees;
+    $('recReceipts').replaceChildren(...rec.receipts.map(r => {
+      const li = document.createElement('li'), a = document.createElement('a');
+      a.href = r.href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = r.text; li.append(a); return li;
+    }));
+    $('eventRecord').hidden = false;
+  } catch { /* the record is informational; the next poll retries */ }
+}
+
 function renderEvent() {
   if (!activeEvent) return;
   const { vault, market, marketPda, phase } = eventState();
   if (marketPda && !market) void eventMarketSync.sync(marketPda);
+  if (market) {
+    $('eventMarketLink').href = `https://solscan.io/account/${encodeURIComponent(market.marketPda)}?cluster=devnet`;
+    void loadEventRecord(market.marketPda);
+  } else $('eventRecord').hidden = true;
   const [tone, label] = eventPhaseText[phase];
   const status = $('eventStatus');
   status.dataset.tone = tone;

@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1013"><meta name="application-name" content="Fuse"><meta name="fuse-app" content="predict-arena"><meta name="description" content="Trade real PREDICT pm-AMM outcome tokens on Solana devnet with owner-selected risk limits and verified onchain receipts."><title>FUSE — Prediction Arena, powered by PREDICT pm-AMM</title>
 <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-C_azIJc6.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-D_pw89Ym.css">
+  <script type="module" crossorigin src="/assets/index-CCVSM9V2.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CHp1S6C2.css">
 </head><body>
 <header class="site-header">
   <a href="/" class="wordmark" aria-label="Fuse home"><span class="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17h6l3-5 6 10 4-6h7" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>FUSE</span></a>
-  <nav class="site-nav" aria-label="Main"><a href="#markets">Markets</a><a href="#standings">Standings</a><a href="#vaults">Launch together</a><a href="#verify">Onchain proof</a><a href="#mechanism">Why PREDICT</a><a href="/perps/">Perps Lab <span class="tiny-arrow">↗</span></a></nav>
+  <nav class="site-nav" aria-label="Main"><a href="#markets">Markets</a><a href="#standings">Standings</a><a href="#vaults">Launch together</a><a href="#verify">Onchain proof</a><a href="#mechanism">Why PREDICT</a></nav>
   <div class="header-end"><span class="network"><span class="network-dot"></span>SOLANA DEVNET</span><div class="wallet-menu"><button id="walletBtn" class="header-button" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="walletPanel">Connect wallet</button><div id="walletPanel" class="wallet-panel" role="menu" hidden><p class="wallet-panel-title">Connect a Solana wallet</p><div id="walletOptions" class="wallet-options"></div><button id="walletBurner" class="wallet-option" type="button" role="menuitem"><span class="wallet-ic">⚡</span><span><b>Test wallet in this browser</b><small>No extension needed · Devnet funds only</small></span></button><button id="walletDisconnect" class="wallet-disconnect" type="button" role="menuitem" hidden>Disconnect</button><p class="wallet-panel-note">Set your wallet to <b>Devnet</b>. PREDICT sends every transaction to Solana Devnet and only uses test mUSDC.</p></div></div></div>
 </header>
 <main>
@@ -31,6 +31,7 @@
             <span class="event-step-mark" aria-hidden="true"></span>
             <div><b>Get free test funds</b><p id="eventFundText">Devnet mUSDC and SOL, no real money and no sign-up.</p></div>
             <button id="eventFundBtn" class="event-btn" type="button">Get test funds</button>
+            <p class="event-wallet-open" id="eventWalletOpen" hidden>Already use a wallet app? <span id="eventWalletLinks"></span></p>
           </li>
           <li class="event-step" id="eventStepCall" data-done="false">
             <span class="event-step-mark" aria-hidden="true"></span>
@@ -59,6 +60,17 @@
         <div class="event-board">
           <div class="event-board-head"><b id="eventBoardTitle">Leading right now</b><a href="#standings">Full standings ↓</a></div>
           <ol id="eventBoard" class="event-board-list"><li class="event-board-empty">No finalized calls yet. Be the first.</li></ol>
+        </div>
+        <div class="event-record" id="eventRecord" hidden>
+          <div class="event-board-head"><b>On-chain record</b><a id="eventMarketLink" href="#" target="_blank" rel="noopener noreferrer">Market on Solscan ↗</a></div>
+          <dl class="event-record-grid">
+            <div><dt>Traders</dt><dd id="recTraders">—</dd></div>
+            <div><dt>Trades</dt><dd id="recTrades">—</dd><dd class="event-record-sub" id="recSplit"></dd></div>
+            <div><dt>Volume</dt><dd id="recVolume">—</dd><dd class="event-record-sub">mUSDC</dd></div>
+            <div><dt>Swap fees</dt><dd id="recFees">—</dd><dd class="event-record-sub">mUSDC, estimated</dd></div>
+          </dl>
+          <ol id="recReceipts" class="event-receipts"></ol>
+          <p class="event-record-note">Finalized Fuse trades on this market only. Each one links to its Solana transaction. Devnet mUSDC has no monetary value.</p>
         </div>
         <a id="eventNext" class="event-next" href="#" hidden>Next event ↗</a>
       </aside>

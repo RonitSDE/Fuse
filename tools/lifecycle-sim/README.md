@@ -23,7 +23,7 @@ npm run sim
 
 The ZIP includes the MIT-licensed PREDICT program at pinned commit `d5b407b6dbb83272e7dcd5b767270d5fd64786f1`, and Cargo uses the committed lockfile. The first build downloads dependencies and compiles the Solana runtime; subsequent runs reuse that build.
 
-## What it checks (36 checks)
+## What it checks (37 checks)
 
 1. **Vault.** Created; YES and NO commitments; launched by a non-creator; the market authority is the vault creator; the opening price reflects the commitments. The program rejects early launches and launches below the target, and returns the full commitment to the underfunded-vault participant.
 2. **Buys.** Three attested buys (YES and NO) finalize and are recorded. Each quote is at most 10 ppm below the program's fill and never above it.

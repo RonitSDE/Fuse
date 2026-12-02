@@ -1,14 +1,18 @@
-# Fuse — the prediction arena on Solana
+# Fuse: a prediction market for your event, in one link
 
-**Make the call. Climb the ranks. Prove it onchain.** A community funds a PREDICT market, players trade YES or NO with limits they set, and live standings show who called it best. Every counted trade is a finalized Solana transaction.
+An independent organizer gives their audience one link or QR code. Spectators get free test funds, back YES or NO while the event happens, and can check the result and every payout on Solana. The community funds the opening odds through a PREDICT Commitment Vault, and the page switches to live trading by itself when the market launches.
 
 Built on the [$PREDICT pm-AMM](https://predict-pm-amm.dev/) on Solana devnet. All collateral is test mUSDC.
 
-**v2.4.0 devnet release candidate.** The hosted arena, live lifecycle receipts and participant activity are pending. Follow the [deployment and submission handoff](docs/PREDICT_V2_WINNING_HANDOFF.md).
+**v2.5.0 devnet release candidate.** The hosted event, live lifecycle receipts and participant activity are pending. Follow the [deployment and submission handoff](docs/PREDICT_V2_WINNING_HANDOFF.md). Submission copy: [docs/SUBMISSION_COPY.md](docs/SUBMISSION_COPY.md).
 
-## Hosted events: one link from "I saw this" to a finalized trade
+## The event page
 
-Any community, creator or tournament can run a prediction event on Fuse. The host adds the event to `events.json` (question, exact resolution rule, official result source, close time, and its PREDICT vault and market) and shares `/?event=<slug>` or the QR code it shows. A spectator on a phone sees the live odds, the opening odds the community set, the rule and the result source, then goes **get free test funds → make a call → see the finalized receipt** without hunting around. The event's leaders update as calls finalize; after the close the page switches to results and claims. A **Next event** link carries players into the following round, and how many come back is the metric that matters.
+The organizer adds the event to the catalog (question, exact resolution rule, official result source, close time and its PREDICT vault), checks it with `npm run predict:events:check`, and shares `/?event=<slug>` or the QR code the page shows. A spectator on a phone sees the live odds, the opening odds the community set, the rule and the result source, then goes **get free test funds → make a call → see the finalized receipt**. On a phone without a wallet app's browser, the page offers "Open in Phantom" and "Open in Solflare".
+
+- **Backing → launch → live, in one tab.** The page re-reads the vault every 5 s around the launch, loads the new market straight from chain with retries, and switches to trading without a reload.
+- **The event's on-chain record.** Traders, trades, volume and swap fees for this market only, with the latest finalized trades linked to their Solana transactions.
+- **Standings and settlement.** Leaders update as trades finalize; after the close the page switches to results and claims. A **Next event** link carries players into the following round, and how many come back is the metric that matters.
 
 ## How it works
 
@@ -20,7 +24,7 @@ Any community, creator or tournament can run a prediction event on Fuse. The hos
 
 ## Why the pm-AMM
 
-YES/NO tokens pay 0 or 1 at expiry, so their risk changes as the deadline approaches. An order book needs market makers quoting every market; a constant-product pool prices a ratio, not a probability; parimutuel pools hide the price until entries close. PREDICT's pm-AMM prices outcomes as probabilities, quotes from the first second, and shrinks liquidity with √(time left) so LP losses arrive evenly rather than all at the end. Commitment Vaults let a community supply that opening liquidity before the market exists.
+YES/NO tokens pay 0 or 1 at expiry, so their risk changes as the deadline approaches. An order book needs market makers quoting every market, and nobody will for a community race; LMSR needs a fixed up-front subsidy and its liquidity ignores time left; a constant-product pool prices a ratio, not a probability; parimutuel pools hide the price until entries close. PREDICT's pm-AMM prices outcomes as probabilities, quotes from the first second, and shrinks liquidity with √(time left) so LP losses arrive evenly rather than all at the end. Commitment Vaults let a community supply that opening liquidity before the market exists.
 
 ## Traction you can check
 
@@ -59,9 +63,9 @@ Deploy with `render.yaml` or `deploy/Dockerfile`; [docs/PREDICT_V2_WINNING_HANDO
 - Standings rank wallets, not people. One person can trade from several wallets; final standings depend only on each wallet's own trades and the onchain result.
 - Devnet test funds only.
 
-## Act two: a prediction market steers a perp
+## Experimental: perps lab (not part of the hackathon submission)
 
-`/perps/` puts a prediction market's probability in charge of a SOL-PERP position, inside limits a Solana program enforces. It is a separate lab and is not counted as PREDICT traction. See [docs/PERPS_LAB.md](docs/PERPS_LAB.md).
+`/perps/` puts a prediction market's probability in charge of a SOL-PERP position, inside limits a Solana program enforces. It is a separate experiment, not linked from the event app, and not counted as PREDICT traction. Its devnet fills are simulated. See [docs/PERPS_LAB.md](docs/PERPS_LAB.md).
 
 - **Signal:** a Solana-settled prediction market read from [Jupiter Prediction Markets](https://developers.jup.ag/docs/prediction) (`EVENT_SOURCE=jupiter`).
 - **Policy:** the Fuse program on Solana commits the probability → exposure curve, a $30 hard cap, a kill line and an expiry, and rejects any target off the curve.

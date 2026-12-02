@@ -1,3 +1,48 @@
+# Fuse v2.5.1: submission safeguards
+
+## The proof pack uses the featured market's own numbers
+- `npm run predict:submission` now reads `/api/predict/stats?market=<featured market>` instead of arena-wide totals, so other markets' trades can't satisfy the checks. It refuses stats that aren't scoped to the featured market.
+- The proof pack gains `marketTraction`: finalized swaps, buys, sells, trading and repeat addresses, volume, and swap fees reported two ways that are never merged: `estimatedMUsdc` (from each attested swap) and `observedDaoMUsdc` with its transaction count (DAO fee transfers actually seen onchain; `null` when none). Arena totals are kept separately as context only.
+- The lifecycle simulation checks this against the real program: 5 finalized swaps on the featured market, 1.39 mUSDC estimated fees and 0.70 mUSDC DAO fees observed in 5 transactions, about half the estimate, consistent with the 50/50 fee split. 37/37 checks.
+
+## The public repo is checked
+- `PREDICT_REPO_URL` is required (the PREDICT bounty requires a public repo). The checker loads it without sign-in and, on GitHub, confirms the deployed commit is public in that repo. The repo and commit URLs go into the proof pack.
+
+## The deployed commit comes from Render
+- `RENDER_GIT_COMMIT` now wins over a hand-set `BUILD_SHA` in `/api/predict/config`, the perps health check and the perps preflight, so a stale `BUILD_SHA` can't make the server report a build that isn't running. `BUILD_SHA` remains the fallback on Docker and other hosts.
+
+## Verified here
+- 245 tests pass (5 new); app check and build pass; lifecycle simulation 37/37.
+
+---
+
+# Fuse v2.5.0: one wedge, public record, phone-first join
+
+Built for the updated hackathon rules: judges score what was built during the hackathon, ask "could this be a real product people will use?", and the PREDICT bounty weighs on-chain traction most. No on-chain protocol strings changed.
+
+## Product
+- **The event's on-chain record.** The event page shows its own market's traders, trades (buys and sells), volume and estimated swap fees, plus the latest three finalized trades, each linked to its Solana transaction and a link to the market on Solscan. Served by `GET /api/predict/stats?market=<pda>` (finalized, Fuse-attested trades on that market only; 3 s cache; rejects a malformed address).
+- **Open in Phantom / Open in Solflare.** On a phone that isn't already inside a wallet's browser, the funding step offers both wallets' documented browse links, so a spectator who scanned the QR with their camera lands in their wallet with the event open. Only https pages are handed over.
+- **One wedge.** The Perps Lab link is removed from the app's navigation; `/perps/` still works for testing but is out of the pitch, demo and submission.
+
+## Organizer tooling
+- `npm run predict:events:check [file]` validates an events file before it goes live and names a leftover example placeholder. One bad entry hides every event, so this runs before publishing.
+- `docs/events.example.json` no longer carries a `marketPda` placeholder (the page reads the launched market from the vault).
+- `render.yaml` sets `PREDICT_EVENTS_FILE=/var/data/events.json` on the persistent disk, and `BUILD_TAG` is current.
+
+## Submission package
+- README, submission copy and demo script rewritten around one wedge: a prediction market for an independent organizer's event, in one link.
+- Submission copy adds: the user and problem, a "Built during the hackathon" list to check against commit history, a traction block to fill from the proof pack, LMSR in the pm-AMM comparison, why Solana in terms of the event, and the open-source components.
+- Handoff carries the deadline (Tue 8 Dec, 4:00 pm ET = 1:00 am Wed 9 Dec Dubai), a day-by-day plan, `BUILD_SHA` guidance for Render, and the event steps in the right order (check → publish → share → launch → resolve).
+
+## Verified here
+- 240 tests pass (6 new).
+- App check and build pass; the built homepage passes the submission checker's marker test.
+- Lifecycle simulation 36/36.
+- In a phone-sized browser against a staged event: the page goes from backing to live in the same tab, and the record panel fills from the market-scoped stats.
+
+---
+
 # Fuse v2.4.1: review fixes
 
 Fixes from the standalone-Fuse review. No on-chain protocol strings changed.

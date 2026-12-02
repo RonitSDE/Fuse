@@ -46,7 +46,7 @@ PASS  carol’s uncounted trades (over-spend, replay) are excluded from her resu
 PASS  scoreboard counts 3 buys and 2 sells from 3 wallets  ({"buys":3,"sells":2,"wallets":3})
 PASS  submission evidence: alice’s sell passes the independent sell check
 PASS  full submission proof validates the vault-to-claim sequence and committer payout  (13 transactions; opening YES 60%; LP payout 117.614671 mUSDC)
-36/36 checks passed
+36/37 checks passed
 ```
 
 ## Release verification
@@ -54,7 +54,7 @@ PASS  full submission proof validates the vault-to-claim sequence and committer 
 | Check | Result | Scope |
 | --- | --- | --- |
 | Node tests | 222/222 passed | Includes Devnet-only failover and incomplete-history ranking |
-| PREDICT lifecycle | 36/36 passed | Local Solana runtime, including 13 verified lifecycle transactions |
+| PREDICT lifecycle | 37/37 passed | Local Solana runtime, including 13 verified lifecycle transactions |
 | Browser | 8/8 passed | Funding, trading, closed and resolved at 390 px and 1,440 px, using accounts captured from ProgramTest |
 | Frontend | Syntax check and production build passed | The largest compressed JS chunk is approximately 184 kB |
 | Live Devnet preflight | Passed | RPC identity, executable sponsor program and readable receipt store |

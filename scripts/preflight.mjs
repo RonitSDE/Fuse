@@ -1,9 +1,10 @@
 import fs from 'node:fs';
+import { deployedBuildSha } from '../src/predict/build-sha.mjs';
 const env = process.env;
 const checks = [];
 const add = (name, ok, detail='') => checks.push({name, ok:Boolean(ok), detail});
 add('Node >=24', Number(process.versions.node.split('.')[0]) >= 24, process.versions.node);
-add('Build SHA set', env.BUILD_SHA && env.BUILD_SHA !== 'DEV_UNSET', env.BUILD_SHA || 'unset');
+add('Build SHA set', deployedBuildSha(env), deployedBuildSha(env) || 'unset (Render sets RENDER_GIT_COMMIT; elsewhere set BUILD_SHA)');
 add('Operator token', env.FUSE_ADMIN_TOKEN && !env.FUSE_ADMIN_TOKEN.startsWith('CHANGE_ME') && env.FUSE_ADMIN_TOKEN.length >= 24, 'FUSE_ADMIN_TOKEN, 24+ chars');
 add('Solana RPC', env.SOLANA_RPC_URL && !env.SOLANA_RPC_URL.includes('YOUR_API_KEY'), env.SOLANA_CLUSTER || 'devnet');
 

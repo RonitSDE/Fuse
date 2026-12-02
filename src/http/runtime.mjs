@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { deployedBuildSha } from '../predict/build-sha.mjs';
 import fs from 'node:fs/promises';
 import { FileStore } from '../adapters/store/file-store.mjs';
 import { DFlowEventSource } from '../adapters/event/dflow-event.mjs';
@@ -355,7 +356,7 @@ export class Runtime {
       programId: this.env.FUSE_PROGRAM_ID || null,
       fusePda: this.activeFusePda(),
       buildTag: this.env.BUILD_TAG || 'dev',
-      buildSha: this.env.BUILD_SHA || 'DEV_UNSET',
+      buildSha: deployedBuildSha(this.env) || 'DEV_UNSET',
       publicUrl: this.env.PUBLIC_URL || null,
       venueAuthority: this.venueAuthority()
     };

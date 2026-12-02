@@ -61,3 +61,36 @@ export function upsertMarket(markets, market) {
   if (i === -1) return [market, ...markets];
   const next = markets.slice(); next[i] = market; return next;
 }
+
+// "Open in wallet" links for spectators who scanned the QR with their phone camera. These are the
+// wallets' documented browse universal links; the event opens in the wallet's own browser, where
+// the wallet is already connected-ready. Only https pages can be handed over.
+export function walletBrowseLinks(pageUrl) {
+  let page;
+  try { page = new URL(pageUrl); } catch { return []; }
+  if (page.protocol !== 'https:') return [];
+  const url = encodeURIComponent(page.href), ref = encodeURIComponent(page.origin);
+  return [
+    { id: 'phantom', label: 'Open in Phantom', href: `https://phantom.app/ul/browse/${url}?ref=${ref}` },
+    { id: 'solflare', label: 'Open in Solflare', href: `https://solflare.com/ul/v1/browse/${url}?ref=${ref}` }
+  ];
+}
+
+// The event's on-chain record, from /api/predict/stats?market=. Finalized, Fuse-attested swaps only.
+export function formatEventRecord(stats) {
+  if (!stats || !Number.isFinite(stats.finalizedSwaps)) return null;
+  const money = n => (Number(n) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const short = s => `${String(s).slice(0, 4)}…${String(s).slice(-4)}`;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  return {
+    traders: String(stats.uniqueTradingWallets ?? 0),
+    trades: String(stats.finalizedSwaps),
+    split: `${plural(stats.buys ?? 0, 'buy')} · ${plural(stats.sells ?? 0, 'sell')}`,
+    volume: money(stats.mUsdcVolume),
+    fees: money(stats.feeEstimationMUsdc),
+    receipts: (stats.receipts ?? []).slice(0, 3).filter(r => /^[1-9A-HJ-NP-Za-km-z]{43,90}$/.test(r.signature ?? '')).map(r => ({
+      text: `${r.action === 'sell' ? 'Sold' : 'Bought'} ${r.side === 'no' || r.side === 2 ? 'NO' : 'YES'} · ${money(r.action === 'sell' ? r.received : r.spent)} mUSDC · ${short(r.wallet)}`,
+      href: `https://solscan.io/tx/${encodeURIComponent(r.signature)}?cluster=devnet`
+    }))
+  };
+}

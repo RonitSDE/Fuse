@@ -14,6 +14,7 @@ const attestLimiter = createVerifyLimiter({ maxPerMinute: 600, maxConcurrent: 16
 const clientWrites = createClientLimiter({ maxPerMinute: Number(process.env.PREDICT_CLIENT_WRITES_PER_MIN || 240) });
 const clientReads = createClientLimiter({ maxPerMinute: Number(process.env.PREDICT_CLIENT_READS_PER_MIN || 600) });
 const standingsCache = new Map(); // marketPda -> { at, body }
+const marketStatsCache = new Map(); // marketPda -> { at, body }
 const eventStore = createEventStore();
 let registryPromise;
 
@@ -74,6 +75,10 @@ export async function handlePredictApi(req, res, url) {
       respond(res, event ? 200 : 404, event ? { event } : { error: 'Event not found' });
       return true;
     }
+    if (req.method === 'GET' && route === '/api/predict/stats' && url.searchParams.has('market') && !isBase58(url.searchParams.get('market'), 32)) {
+      respond(res, 400, { error: 'Expected ?market=<market address>' });
+      return true;
+    }
     if (req.method === 'GET' && route === '/api/predict/standings' && !isBase58(url.searchParams.get('market') ?? '', 32)) {
       respond(res, 400, { error: 'Expected ?market=<market address>' });
       return true;
@@ -87,7 +92,18 @@ export async function handlePredictApi(req, res, url) {
       await registry.ready();
       respond(res, 200, { ready: true, network: 'devnet' });
     } else if (req.method === 'GET' && route === '/api/predict/stats') {
-      respond(res, 200, { ...(await registry.stats()), pendingFinality: await registry.pendingCount() });
+      const market = url.searchParams.get('market');
+      if (market === null) respond(res, 200, { ...(await registry.stats()), pendingFinality: await registry.pendingCount() });
+      else {
+        // Event pages poll this; a short cache keeps a crowd from re-reading the receipts file per request.
+        let hit = marketStatsCache.get(market);
+        if (!hit || Date.now() - hit.at > 3000) {
+          hit = { at: Date.now(), body: { marketPda: market, ...(await registry.stats({ market })) } };
+          marketStatsCache.set(market, hit);
+          if (marketStatsCache.size > 200) marketStatsCache.delete(marketStatsCache.keys().next().value);
+        }
+        respond(res, 200, hit.body);
+      }
     } else if (req.method === 'GET' && route === '/api/predict/lifecycle') {
       const file = process.env.PREDICT_LIFECYCLE_FILE;
       const info = file && await stat(file).catch(error => { if (error.code !== 'ENOENT') throw error; });

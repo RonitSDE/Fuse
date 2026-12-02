@@ -1,4 +1,5 @@
 import { rpcList, connectionConfig } from './rpc-fallback.mjs';
+import { deployedBuildSha } from './build-sha.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { statsFromReceipts, verifyPredictSwapTx } from './proof.mjs';
@@ -52,7 +53,11 @@ export function createPredictRegistry({
   }
   const savePending = () => writeJson(queuePath, [...pending.values()]);
 
-  const stats = async () => statsFromReceipts(await read(), finalizedOnly);
+  // Optional market filter: an event page shows the record of its own market, not the whole arena.
+  const stats = async ({ market } = {}) => {
+    const rows = await read();
+    return statsFromReceipts(market ? rows.filter(r => r?.marketPda === market) : rows, finalizedOnly);
+  };
   const receipt = async signature => (await read()).find(row =>
     row.signature === signature && row.evidence === 'FINALIZED_ONCHAIN_SWAP' && row.attribution === 'FUSE_API_ATTESTED');
 
@@ -211,6 +216,6 @@ export async function createDefaultPredictRegistry(env = process.env) {
 
 export const predictPublicConfig = {
   network: 'devnet', programId: PROGRAM_ID, collateralMint: DEVNET_MUSDC,
-  buildSha: [process.env.BUILD_SHA, process.env.RENDER_GIT_COMMIT].find(value => /^[a-f0-9]{40}$/.test(value ?? '')) ?? null,
+  buildSha: deployedBuildSha(),
   scoringCommitment: 'finalized', attribution: 'FUSE_API_ATTESTED'
 };

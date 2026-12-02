@@ -1,6 +1,6 @@
 {
   "name": "Fuse \u2014 PREDICT Prediction Arena",
-  "version": "2.4.1",
+  "version": "2.5.1",
   "status": "DEVNET_RELEASE_CANDIDATE_LIVE_PROOF_PENDING",
   "primaryProtocol": "PREDICT pm-AMM",
   "chain": "solana-devnet",
