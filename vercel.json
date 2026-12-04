@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "npm --prefix apps/predict ci --no-audit --no-fund",
+  "installCommand": "npm --prefix apps/predict ci --include=dev --no-audit --no-fund",
   "buildCommand": "npm --prefix apps/predict run check && npm --prefix apps/predict run build",
   "outputDirectory": "apps/predict/dist",
   "framework": null,
