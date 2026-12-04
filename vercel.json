@@ -1,0 +1,14 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm --prefix apps/predict ci --no-audit --no-fund",
+  "buildCommand": "npm --prefix apps/predict run check && npm --prefix apps/predict run build",
+  "outputDirectory": "apps/predict/dist",
+  "framework": null,
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://kult-fuse.onrender.com/api/:path*" },
+    { "source": "/healthz", "destination": "https://kult-fuse.onrender.com/healthz" },
+    { "source": "/perps", "destination": "https://kult-fuse.onrender.com/perps/" },
+    { "source": "/perps/:path*", "destination": "https://kult-fuse.onrender.com/perps/:path*" },
+    { "source": "/((?!assets/).*)", "destination": "/index.html" }
+  ]
+}

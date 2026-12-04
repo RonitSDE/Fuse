@@ -4,7 +4,7 @@ An independent organizer gives their audience one link or QR code. Spectators ge
 
 Built on the [$PREDICT pm-AMM](https://predict-pm-amm.dev/) on Solana devnet. All collateral is test mUSDC.
 
-**v2.5.3 devnet release candidate.** The hosted event and its live lifecycle receipts are pending; they will be linked below once the community event has run. Deployment checklist: [docs/PREDICT_V2_WINNING_HANDOFF.md](docs/PREDICT_V2_WINNING_HANDOFF.md). Submission copy: [docs/SUBMISSION_COPY.md](docs/SUBMISSION_COPY.md).
+**v2.5.3 devnet release candidate.** 13 finalized devnet transactions from a team test wallet are listed in [transactions.md](transactions.md). Deployment checklist: [docs/PREDICT_V2_WINNING_HANDOFF.md](docs/PREDICT_V2_WINNING_HANDOFF.md). Submission copy: [docs/SUBMISSION_COPY.md](docs/SUBMISSION_COPY.md).
 
 ## Try it in two minutes
 
@@ -21,14 +21,14 @@ Open the event link on a phone or desktop. Everything is devnet test money.
 
 ## Receipts
 
-Each claim below will link to a finalized devnet transaction, served live at `/api/predict/lifecycle` on the hosted app.
+All links go to finalized devnet transactions from one team test wallet (see [transactions.md](transactions.md)). This is a team test, not outside traction.
 
 | Claim | Evidence |
 |---|---|
-| A community vault funded the opening odds | Pending: vault creation and commitment transactions |
-| The vault launched a pm-AMM market | Pending: launch transaction |
-| Spectators bought YES and NO, and sold | Pending: attested buy and sell transactions |
-| The creator resolved the market and winners claimed | Pending: resolution and claim transactions |
+| A vault received commitments | [#9](https://solscan.io/tx/MSNTmcLsUTt7js29bJFN2pipkCcSRvevLbfBGuK2HG28Nx81dtRvXUZtdnyV7qUqDG8mgjpgN5UgZVDvoZdEFDG?cluster=devnet), [#10](https://solscan.io/tx/DPkB9L72aWuzrugquWxo5adFiBtBqBuGEHzWrMqA9C1vDu8EJy1jtwxmH9Jv7LqRkXs4RQD6BqzWpWLriroZ521?cluster=devnet) |
+| Traders bought YES and NO, and sold | [Buy YES](https://solscan.io/tx/4jky6cvbsCWkuNJLjk3P9T35LhMMSF9H3sYEzGGScAMucnVBLzoKcAyeVWBp4eo68mxyhXhuWvK8h4rPqzLSaPzm?cluster=devnet), [Sell YES](https://solscan.io/tx/DAVQLcsq8cUcsXyfhoBJjUfzauivnHJZ5TR7DupJt6nj8CfBHAjc7jWXaYrNGAPVRFgGNY6L6rBogAnoiTB7b1i?cluster=devnet), [Buy NO](https://solscan.io/tx/2X7MY2cz9XWw9hDbfFjCHiKW5jD2J85LqS5ozq1wqYKxUaTp7j13NaCSPYF2hLbKGYymgXCx14UYmNX1TyLTXm3x?cluster=devnet) (6 swaps in all) |
+| Liquidity added and withdrawn | [Add](https://solscan.io/tx/5RvrFnhk5RVdPLk4KEV2R6en94KWj8zbfKagNQnw7iuLwXALviR1Uxnecf5BxLDxX9y5z12BKj8dbX6jnu5uXa7Y?cluster=devnet), [Withdraw](https://solscan.io/tx/374K8gTEK1SJ8J8qHvfA9mAHPH1XnVfsmJt3BUcX9Dmog9s7E5e1mR1Bwg4F9xuDCRiYwPYtWWvXTDjNZRdAcwuZ?cluster=devnet) |
+| The market resolved and winners claimed | Not run yet |
 
 | Program | Devnet address |
 |---|---|

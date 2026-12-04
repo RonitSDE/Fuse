@@ -1,9 +1,11 @@
-# FUSE — Devnet Test Transactions
+# FUSE — Team Devnet Test Transactions
+
+> **Team test, not traction.** Every transaction below was made by one Fuse team wallet to exercise the app end to end. It shows the flows work; it is not evidence of outside users. Devnet mUSDC has no monetary value.
 
 All transactions below are finalized on Solana devnet with no errors.
 
 - **App:** https://kult-fuse.onrender.com
-- **Test wallet:** [HJ5o9LPfGiyvvNxpcJAJxsfNDD8ZxmwzUYDYyWwRCegJ](https://solscan.io/account/HJ5o9LPfGiyvvNxpcJAJxsfNDD8ZxmwzUYDYyWwRCegJ?cluster=devnet)
+- **Test wallet (team-owned):** [HJ5o9LPfGiyvvNxpcJAJxsfNDD8ZxmwzUYDYyWwRCegJ](https://solscan.io/account/HJ5o9LPfGiyvvNxpcJAJxsfNDD8ZxmwzUYDYyWwRCegJ?cluster=devnet)
 - **Market traded:** "SOL closes above $73 – Dec 2" (PREDICT pm-AMM)
 - **Date:** 3 Dec 2026 (times in UTC)
 
