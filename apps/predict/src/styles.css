@@ -295,3 +295,11 @@ body.event-mode .hero{display:none}
 .event-section>.event-btn{display:inline-flex;align-items:center;text-decoration:none}
 .event-grid[hidden]{display:none}
 .event-yes strong:empty{min-height:0}
+
+/* Demo disclosure: devnet, test tokens, team-created questions, manual resolution */
+.demo-banner{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 18px;padding:10px 20px;background:#baff660d;border-bottom:1px solid #2f3d2c;font-size:12px;color:#b9c8bf;text-align:center}
+.demo-banner b{color:#baff66;font-weight:850;letter-spacing:.3px}
+.demo-banner span::before{content:"·";margin-right:18px;color:#56664f}
+.price-explain{font-size:12px;line-height:1.6;color:#9fb3a8;margin:8px 0 14px;max-width:680px}
+.price-explain b{color:#e3efe6}
+@media(max-width:700px){.demo-banner{flex-direction:column;gap:3px}.demo-banner span::before{content:none}}
