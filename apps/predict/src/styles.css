@@ -70,6 +70,20 @@
 .wallet-ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:#baff66;color:#0b1013;font-weight:900;font-size:14px}
 .wallet-disconnect{background:none;border:1px solid #4a2b2b;color:#ff9c8f;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:750;cursor:pointer}
 .wallet-disconnect:hover{border-color:#ff9c8f}
+.wallet-account{display:grid;gap:10px;padding:4px 2px 4px}
+.wallet-account[hidden],.wallet-options[hidden],.wallet-panel-title[hidden],.wallet-panel-note[hidden]{display:none}
+.wallet-account-head{display:flex;gap:12px;align-items:center}
+.wallet-account-head .wallet-ic{width:38px;height:38px;border-radius:11px;font-size:17px}
+.wallet-account-head b{display:block;font-size:14px}
+.wallet-account-head small{display:flex;align-items:center;font-size:11px;color:#8d9996;margin-top:3px}
+.wallet-account-head .network-dot{width:6px;height:6px;margin-right:7px;box-shadow:0 0 0 3px #baff661e}
+.wallet-address-box{display:flex;gap:8px;align-items:center;background:#0b1013;border:1px solid #2a3437;border-radius:10px;padding:8px 8px 8px 11px}
+.wallet-address{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;line-height:1.45;color:#dfe8e3;word-break:break-all;user-select:all}
+.wallet-copy{flex:none;background:#182125;border:1px solid #364043;color:#e9f0e9;border-radius:8px;padding:7px 11px;font-size:11px;font-weight:750;min-width:74px;transition:border-color 160ms,color 160ms}
+.wallet-copy:hover{border-color:#baff66}
+.wallet-copy[data-done="true"]{border-color:#baff66;color:#baff66}
+.wallet-explorer{font-size:11.5px;font-weight:700;color:#baff66;padding:0 2px}
+.wallet-explorer:hover{text-decoration:underline}
 .wallet-panel-note{font-size:11px;line-height:1.5;color:#8d9996;margin:2px 4px 0}
 .wallet-panel-note b{color:#baff66}
 @media(max-width:700px){.wallet-panel{position:fixed;left:16px;right:16px;top:74px;width:auto}}

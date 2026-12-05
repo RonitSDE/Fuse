@@ -286,11 +286,38 @@ function renderWallet() {
   $('walletBtn').textContent = wallet ? `${ext ? w.label : 'Test'} · ${short(wallet)}` : 'Connect wallet';
   $('fundBtn').textContent = wallet ? 'Request test funds ↗' : 'Create & fund test wallet ↗';
   $('walletDisconnect').hidden = !ext;
-  $('walletBurner').hidden = ext;
-  $('walletOptions').innerHTML = availableWallets().map(o => {
-    const on = ext && w.id === o.id;
-    return `<button class="wallet-option" type="button" role="menuitem" data-wallet="${o.id}" data-on="${on}"><span class="wallet-ic">${escapeHtml(o.label[0])}</span><span><b>${escapeHtml(o.label)}</b><small>${on ? 'Connected' : o.installed ? 'Detected' : 'Not installed · opens download'}</small></span></button>`;
-  }).join('');
+  $('walletBurner').hidden = Boolean(wallet);
+  // Connected: show the account card (address, copy, explorer) instead of the list of wallets.
+  // A test wallet has no disconnect, so it still offers wallet apps under a "switch" title.
+  $('walletAccount').hidden = !wallet;
+  $('walletOptions').hidden = ext;
+  $('walletPanelTitle').hidden = ext;
+  $('walletPanelNote').hidden = ext;
+  $('walletPanelTitle').textContent = wallet ? 'Switch to a wallet app' : 'Connect a Solana wallet';
+  if (wallet) {
+    const name = ext ? w.label : 'Test wallet';
+    $('walletAccountIc').textContent = ext ? w.label[0] : '⚡';
+    $('walletAccountName').textContent = name;
+    $('walletAccountState').textContent = ext ? 'Connected · Devnet' : 'Saved in this browser · Devnet';
+    $('walletAddress').textContent = wallet;
+    $('walletAddress').title = wallet;
+    $('walletExplorer').href = `https://explorer.solana.com/address/${wallet}?cluster=devnet`;
+  }
+  if (!ext) {
+    $('walletOptions').innerHTML = availableWallets().map(o => {
+      const on = ext && w.id === o.id;
+      return `<button class="wallet-option" type="button" role="menuitem" data-wallet="${o.id}" data-on="${on}"><span class="wallet-ic">${escapeHtml(o.label[0])}</span><span><b>${escapeHtml(o.label)}</b><small>${on ? 'Connected' : o.installed ? 'Detected' : 'Not installed · opens download'}</small></span></button>`;
+    }).join('');
+  }
+}
+
+async function copyWalletAddress() {
+  const addr = currentWallet(); if (!addr) return;
+  const btn = $('walletCopy');
+  try { await navigator.clipboard.writeText(addr); btn.textContent = 'Copied ✓'; btn.dataset.done = 'true'; }
+  catch { getSelection().selectAllChildren($('walletAddress')); btn.textContent = 'Press ⌘C'; }
+  clearTimeout(copyWalletAddress.t);
+  copyWalletAddress.t = setTimeout(() => { btn.textContent = 'Copy'; delete btn.dataset.done; }, 1600);
 }
 
 function toggleWalletPanel(open = $('walletPanel').hidden) {
@@ -825,7 +852,7 @@ function events(){
  });
  $('refreshVaults').addEventListener('click',loadVaults);
  $('vaultSideYes').addEventListener('click',()=>{vaultSide='yes';renderVaultSelected();});$('vaultSideNo').addEventListener('click',()=>{vaultSide='no';renderVaultSelected();});$('vaultCommitBtn').addEventListener('click',doVaultCommit);$('vaultClaimBtn').addEventListener('click',()=>doVaultClaim(false));$('vaultRefundBtn').addEventListener('click',()=>doVaultClaim(true));
- $('walletBtn').addEventListener('click',e=>{e.stopPropagation();toggleWalletPanel();});$('walletPanel').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-wallet]');if(b)chooseWallet(b.dataset.wallet);});$('walletBurner').addEventListener('click',()=>{toggleWalletPanel(false);createAndFund();});$('walletDisconnect').addEventListener('click',async()=>{toggleWalletPanel(false);await disconnectWallet();setStatus('Wallet disconnected.');});document.addEventListener('click',()=>toggleWalletPanel(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleWalletPanel(false);});onWalletChange(()=>{void refreshBalance();void refreshPosition();void loadStandings();renderWallet();renderVaultSelected();void makeQuote({quiet:true});});$('fundBtn').addEventListener('click',createAndFund);$('restoreWalletBtn').addEventListener('click',()=>createAndFund({restore:true}));$('refreshMarkets').addEventListener('click',loadMarkets);
+ $('walletBtn').addEventListener('click',e=>{e.stopPropagation();toggleWalletPanel();});$('walletPanel').addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-wallet]');if(b)chooseWallet(b.dataset.wallet);});$('walletBurner').addEventListener('click',()=>{toggleWalletPanel(false);createAndFund();});$('walletCopy').addEventListener('click',copyWalletAddress);$('walletDisconnect').addEventListener('click',async()=>{toggleWalletPanel(false);await disconnectWallet();setStatus('Wallet disconnected.');});document.addEventListener('click',()=>toggleWalletPanel(false));document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleWalletPanel(false);});onWalletChange(()=>{void refreshBalance();void refreshPosition();void loadStandings();renderWallet();renderVaultSelected();void makeQuote({quiet:true});});$('fundBtn').addEventListener('click',createAndFund);$('restoreWalletBtn').addEventListener('click',()=>createAndFund({restore:true}));$('refreshMarkets').addEventListener('click',loadMarkets);
  $('marketSearch').addEventListener('input',e=>{marketQuery=e.target.value;renderMarkets();});
  $('marketSort').addEventListener('change',e=>{marketSort=e.target.value;renderMarkets();});
  $('marketChips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;marketCat=b.dataset.cat;renderMarkets();});
