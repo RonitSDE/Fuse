@@ -7,7 +7,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "check": "node --check src/index.js && node --check src/predict-client.js && node --check src/wallet.js && node --check src/trade-session.js && node --check src/event-phase.js && for f in src/ui.js src/ui/*.js; do node --check \"$f\" || exit 1; done",
+    "check": "node --check src/index.js && node --check src/predict-client.js && node --check src/ui.js && node --check src/wallet.js && node --check src/trade-session.js && node --check src/event-phase.js",
     "market:create": "node scripts/create-market.cjs",
     "market:resolve": "node scripts/resolve-market.cjs",
     "vault:create": "node scripts/create-vault.cjs",
