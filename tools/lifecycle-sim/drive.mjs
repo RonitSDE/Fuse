@@ -184,7 +184,7 @@ for (const n of ['creator', 'alice', 'bob', 'carol', 'lp', 'c1', 'c2']) { await 
 
 // 1. The crowd creates the market: vault, two commitments, launch.
 const creator = await clientFor('creator');
-const vault = await creator.send.createVault({ name: 'Will SOL close the week above $200?', commitDurationSecs: 3600, marketDurationSecs: 7 * 86400, minTotalUsdc: 100 });
+const vault = await creator.send.createVault({ name: 'Will SOL close the week above $60?', commitDurationSecs: 3600, marketDurationSecs: 7 * 86400, minTotalUsdc: 100 });
 check('vault created via send.createVault', !!vault.vaultPda);
 const shortVault = await creator.send.createVault({
   name: 'Underfunded vault rehearsal', commitDurationSecs: 3600, marketDurationSecs: 7 * 86400, minTotalUsdc: 100

@@ -59,6 +59,6 @@ PASS  full submission proof validates the vault-to-claim sequence and committer 
 | Browser | Passed | Phone-sized event page: backing → launching → opening → live in the same tab against a staged launch with two failed market reads; on-chain record panel |
 | Frontend | Syntax check and production build passed | |
 | Live Devnet smoke test | Reported by the team, not verified here | `predict-lifecycle-smoke-test.json`, vault `8dfkGh…`; not the featured event and not traction |
-| Live submission proof | Pending | Featured event `sol-above-200-sunday` (vault `Bo9ko8…`): finalized lifecycle, published Pyth evidence, demo video |
+| Live submission proof | Pending | Featured event `sol-above-60-sunday` (vault `Bo9ko8…`): finalized lifecycle, published Pyth evidence, demo video |
 
 The local simulation uses test wallet identities and a mock Metaplex CPI. The browser check used captured program accounts and did not send transactions. Run the hosted faucet, signing and settlement flow before submitting. Simulator transactions and wallet counts represent rehearsal activity.

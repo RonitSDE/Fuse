@@ -1,10 +1,10 @@
 {
   "events": [
     {
-      "slug": "sol-above-200-sunday",
-      "title": "Will SOL close above $200 at 00:00 UTC on Sunday?",
+      "slug": "sol-above-60-sunday",
+      "title": "Will SOL close above $60 at 00:00 UTC on Sunday?",
       "host": "Fuse",
-      "rule": "Resolves YES if the Pyth SOL/USD price published at 00:00:00 UTC on Sunday 2026-12-06 is above $200.00, and NO otherwise. The market creator resolves on PREDICT within an hour of the close and posts a screenshot of the Pyth price at 00:00:00 UTC as the evidence link.",
+      "rule": "Resolves YES if the Pyth SOL/USD price published at 00:00:00 UTC on Sunday 2026-12-06 is above $60.00, and NO otherwise. The market creator resolves on PREDICT within an hour of the close and posts a screenshot of the Pyth price at 00:00:00 UTC as the evidence link.",
       "resultSource": {
         "label": "Pyth SOL/USD",
         "url": "https://www.pyth.network/price-feeds/crypto-sol-usd"

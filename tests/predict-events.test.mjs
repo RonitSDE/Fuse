@@ -6,7 +6,7 @@ import path from 'node:path';
 import { normalizeEvent, parseEvents, createEventStore } from '../src/predict/events.mjs';
 
 const PDA = 'GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y';
-const base = { slug: 'sol-above-200', title: 'Will SOL close above $200 on Sunday?', rule: 'YES if the Pyth SOL/USD price at 00:00 UTC Sunday is above $200.00; otherwise NO.',
+const base = { slug: 'sol-above-60', title: 'Will SOL close above $60 on Sunday?', rule: 'YES if the Pyth SOL/USD price at 00:00 UTC Sunday is above $60.00; otherwise NO.',
   resultSource: { label: 'Pyth SOL/USD', url: 'https://www.pyth.network/price-feeds/crypto-sol-usd' }, marketPda: PDA, closesAt: '2026-12-07T00:00:00Z' };
 
 test('events: a complete event normalizes', () => {
