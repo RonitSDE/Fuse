@@ -33,11 +33,10 @@ export function renderWallet() {
   const name = external ? w.label : 'Test wallet';
   setText({
     walletLine: !address ? 'No wallet connected' : external ? `${w.label} ${short(address)} · Connected` : `Test wallet ${short(address)} · Saved in this browser`,
-    walletBtn: address ? `${external ? w.label : 'Test'} · ${short(address)}` : 'Connect wallet',
     fundBtn: address ? 'Request test funds' : 'Create and fund test wallet',
     walletPanelTitle: address ? 'Switch to a wallet app' : 'Connect a Solana wallet',
   });
-  $('walletBtn').classList.toggle('connected', Boolean(address));
+  renderWalletButton(address, name);
   // Connected: the account card replaces the wallet list. A test wallet has no disconnect,
   // so it still offers wallet apps under a "switch" title.
   setHidden({
@@ -54,6 +53,45 @@ export function renderWallet() {
     $('walletExplorer').href = `https://explorer.solana.com/address/${address}?cluster=devnet`;
   }
   if (!external) $('walletOptions').replaceChildren(...availableWallets().map(walletOption));
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A stable hue per address, so each wallet keeps its own avatar colour. */
+function addressHue(address) {
+  let hash = 0;
+  for (const ch of address) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  return hash % 360;
+}
+
+function profileIcon(address) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const head = document.createElementNS(SVG_NS, 'circle');
+  Object.entries({ cx: 12, cy: 9, r: 4 }).forEach(([k, v]) => head.setAttribute(k, v));
+  const body = document.createElementNS(SVG_NS, 'path');
+  body.setAttribute('d', 'M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7');
+  svg.append(head, body);
+  const avatar = el('span', { className: 'profile-avatar' }, svg);
+  avatar.style.setProperty('--avatar-hue', addressHue(address));
+  return avatar;
+}
+
+/** Header button: "Connect wallet" text, or a profile icon once a wallet is connected. */
+function renderWalletButton(address, name) {
+  const button = $('walletBtn');
+  button.classList.toggle('connected', Boolean(address));
+  if (!address) {
+    button.replaceChildren('Connect wallet');
+    button.removeAttribute('aria-label');
+    button.removeAttribute('title');
+    return;
+  }
+  const label = `${name} ${short(address)}, open account menu`;
+  button.replaceChildren(profileIcon(address));
+  button.setAttribute('aria-label', label);
+  button.title = `${name} · ${short(address)}`;
 }
 
 let copyTimer;

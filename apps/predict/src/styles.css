@@ -599,3 +599,11 @@ body.event-mode .hero { display: none; }
   .metric-strip__inner { grid-template-columns: repeat(2, 1fr); }
   .mandate summary { flex-wrap: wrap; }
 }
+
+/* Connected wallet: the header button becomes a round profile icon */
+.header-button.connected { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 50%; border-color: var(--line-strong); }
+.header-button.connected:hover:not(:disabled) { border-color: var(--ink); }
+.header-button.connected[aria-expanded="true"] { border-color: var(--ink); box-shadow: 0 0 0 3px var(--yes-soft); }
+.profile-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: hsl(var(--avatar-hue, 225) 70% 92%); color: hsl(var(--avatar-hue, 225) 65% 35%); }
+.profile-avatar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.profile-avatar circle { fill: currentColor; stroke: none; }
