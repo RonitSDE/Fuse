@@ -63,7 +63,7 @@ window.addEventListener('storage', event => {
   if (event.key?.startsWith('kult-fuse-trade-session-v3:') || event.key === JOURNAL_KEY) { renderJournal(); quietQuote(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && Date.now() - state.lastRefreshAt > 45_000) loadMarkets();
+  if (!document.hidden && Date.now() - state.lastRefreshAt > 45_000) loadMarkets({ quiet: true });
 });
 
 bindWalletControls();
@@ -86,6 +86,8 @@ const every = (ms, fn) => setInterval(() => { if (!document.hidden) fn(); }, ms)
 every(15_000, refreshSlot);
 every(15_000, () => { if (state.activeEvent) renderEventClock(); });
 every(3_000, () => { void reconcileReceipts(); markQuoteExpired(); });
+// Prices, volume and the next-to-close card come from a full market re-read each minute.
+every(60_000, () => { if (!state.busy) void loadMarkets({ quiet: true }); });
 every(30_000, () => {
   if (state.busy) return;
   renderMarkets();

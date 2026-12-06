@@ -108,10 +108,13 @@ export async function refreshSlot() {
   try { $('chipSlot').textContent = format(await connection.getSlot('confirmed'), 0); } catch { /* the chip keeps its last value */ }
 }
 
-export async function loadMarkets() {
+// quiet: a background refresh. It keeps the current list on screen and on failure.
+export async function loadMarkets({ quiet = false } = {}) {
   if (state.busy) return;
-  setStatus('Reading PREDICT pm-AMM markets from Solana devnet…');
-  $('marketCount').textContent = 'Fetching onchain';
+  if (!quiet) {
+    setStatus('Reading PREDICT pm-AMM markets from Solana devnet…');
+    $('marketCount').textContent = 'Fetching onchain';
+  }
   try {
     state.markets = await fetchMarketList();
     state.lastRefreshAt = Date.now();
@@ -121,8 +124,11 @@ export async function loadMarkets() {
       try { const m = await refreshMarket(deepLink); if (m?.resolved) state.markets = [m, ...state.markets]; } catch { /* ignore a bad link */ }
     }
     const wanted = state.selected?.marketPda || deepLink;
+    const same = quiet && state.markets.find(m => m.marketPda === state.selected?.marketPda);
+    if (same) { state.selected = same; renderMarkets(); renderLive(); return; } // fresh numbers, no form reset
     selectMarket(state.markets.find(m => m.marketPda === wanted) || state.markets[0] || null);
   } catch (error) {
+    if (quiet) return; // keep the last good list; the next tick tries again
     state.markets = [];
     state.selected = null;
     $('marketsList').replaceChildren(el('p', { className: 'empty' }, `Onchain market discovery unavailable: ${error.message}. No markets are fabricated.`));
