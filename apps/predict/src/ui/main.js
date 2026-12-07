@@ -11,6 +11,7 @@ import { bindTradeControls, makeQuote, markQuoteExpired, renderSession, renderTr
 import { bindPositionControls, refreshPosition } from './position.js';
 import { loadStats, reconcileReceipts, renderJournal } from './receipts.js';
 import { bindVaultControls, loadLifecycleProof, loadVaults, renderVaultSelected } from './vaults.js';
+import { recordPrice, renderPriceChart, tickPriceChart } from './price-chart.js';
 import { bootEvent, renderEvent, renderEventClock, scheduleEventPoll } from './event-page.js';
 
 const BUSY_CONTROLS = ['vaultLpPayoutBtn', 'sellBtn', 'lpWithdrawBtn', 'lpClaimBtn', 'tradeBtn', 'walletBtn', 'fundBtn', 'lpBtn', 'claimBtn',
@@ -33,6 +34,8 @@ on('market', () => {
   renderTradeHeader();
   renderDecay();
   renderLive();
+  recordPrice(state.selected);
+  renderPriceChart();
   void refreshPosition();
   void loadStandings();
   renderEvent();
@@ -84,6 +87,8 @@ void bootEvent().finally(() => { void loadMarkets(); void loadVaults().then(sche
 
 const every = (ms, fn) => setInterval(() => { if (!document.hidden) fn(); }, ms);
 every(15_000, refreshSlot);
+// The live chart: a fresh onchain read of the selected market's YES price.
+every(15_000, async () => { if (await tickPriceChart()) { renderLive(); renderTradeHeader(); } });
 every(15_000, () => { if (state.activeEvent) renderEventClock(); });
 every(3_000, () => { void reconcileReceipts(); markQuoteExpired(); });
 // Prices, volume and the next-to-close card come from a full market re-read each minute.

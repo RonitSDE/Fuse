@@ -612,3 +612,24 @@ body.event-mode .hero { display: none; }
 .profile-avatar { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: hsl(var(--avatar-hue, 225) 70% 92%); color: hsl(var(--avatar-hue, 225) 65% 35%); }
 .profile-avatar svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .profile-avatar circle { fill: currentColor; stroke: none; }
+
+/* Live YES-price chart in the trade card */
+.price-chart { margin: var(--s4) 0 var(--s2); padding: var(--s3) var(--s3) var(--s2); border: 1px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); }
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin-bottom: var(--s2); }
+.chart-head strong { font-size: 22px; font-weight: 800; font-stretch: var(--narrow); color: var(--yes); }
+.chart-delta { font-size: 13px; font-weight: 650; color: var(--muted); }
+.chart-delta.up { color: #12805C; }
+.chart-delta.down { color: var(--no); }
+.chart-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #12805C; }
+.chart-live i { width: 8px; height: 8px; border-radius: 50%; background: #12B76A; animation: chart-blink 1.6s ease-in-out infinite; }
+.price-chart svg { display: block; width: 100%; height: 150px; overflow: visible; }
+.chart-grid { stroke: var(--line); stroke-dasharray: 3 4; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.chart-axis { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.chart-line { fill: none; stroke: var(--yes); stroke-width: 2.25; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.chart-area { fill: var(--yes); opacity: .08; }
+.chart-dot { fill: var(--yes); }
+.chart-pulse { fill: var(--yes); opacity: .25; transform-box: fill-box; transform-origin: center; animation: chart-pulse 1.6s ease-out infinite; }
+.price-chart figcaption { margin-top: var(--s1); }
+@keyframes chart-pulse { from { transform: scale(.4); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes chart-blink { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .chart-pulse, .chart-live i { animation: none; } }

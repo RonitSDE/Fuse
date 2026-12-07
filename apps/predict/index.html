@@ -239,6 +239,15 @@
             <div class="market-meta"><span id="tradeExpiry">No market selected</span><a href="#" id="marketExplorer" target="_blank" rel="noopener noreferrer" class="mini-link hidden">View market ↗</a></div>
           </div>
 
+          <figure id="priceChart" class="price-chart" hidden>
+            <div class="chart-head">
+              <div><strong id="chartNow">—</strong> <span id="chartDelta" class="chart-delta">Collecting live prices…</span></div>
+              <span id="chartLive" class="chart-live"><i></i>Live</span>
+            </div>
+            <svg id="chartSvg" viewBox="0 0 600 168" preserveAspectRatio="none" role="img" aria-label="YES price over time, read from Solana devnet"></svg>
+            <figcaption id="chartNote" class="fine-print">Reading the YES price from Solana devnet…</figcaption>
+          </figure>
+
           <div class="trade-step">
             <p class="step-label"><span class="step-num">1</span>Pick a side</p>
             <div class="price-duo">
