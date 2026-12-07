@@ -12,9 +12,9 @@ Built on the [$PREDICT pm-AMM](https://predict-pm-amm.dev/) on Solana devnet. Al
 |---|---|
 | **Real** | Markets, YES/NO prices, trades, liquidity and claims are live onchain on Solana devnet through the PREDICT program. Every receipt links to a real transaction. |
 | **Test money** | Collateral is **mUSDC**, a mock devnet USDC from a faucet. It has no real value. Mainnet is blocked in the app. |
-| **Demo questions** | The Fuse team creates the questions (for example "Will SOL close above $60 on Sunday?") for testing. The shown markets are a curated list (`VITE_FEATURED_MARKETS`), and event pages come from [events.devnet.json](events.devnet.json). |
-| **Prices in questions** | A price in a question, like **$60**, is the **fixed target** chosen when the market was created. It is not SOL's current price. The live market price is the **YES/NO odds**, which move with every trade. |
-| **Resolution** | The market creator posts the result by hand, with evidence from the named source (for example Pyth SOL/USD). No oracle settles it automatically yet. |
+| **Demo questions** | The Fuse team creates the questions (for example "Will SOL close above $62 on Binance at 17:00 UTC on 7 Dec?") for testing. The shown markets are a curated list (`VITE_FEATURED_MARKETS`), and event pages come from [events.devnet.json](events.devnet.json). |
+| **Prices in questions** | A price in a question, like **$62**, is the **fixed target** chosen when the market was created, and it never changes afterwards. It is not SOL's current price. The live market price is the **YES/NO odds**, which move with every trade. |
+| **Resolution** | The market creator posts the result by hand, with evidence from the named source (for example the Binance SOL/USDT candle named in the rule). No oracle settles it automatically yet. |
 
 ## Try it in two minutes
 

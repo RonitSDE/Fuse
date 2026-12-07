@@ -7,7 +7,17 @@ const {AnchorProvider,Wallet}=require('@anchor-lang/core');
 const {PmAmmClient}=require('@pm-amm/sdk');
 async function main(){
  const key=process.env.PREDICT_BUILDER_KEYPAIR_PATH;if(!key)throw Error('Builder keypair file required');
- const name=(process.env.PREDICT_VAULT_QUESTION||'').trim(),commitDurationSecs=Number(process.env.PREDICT_VAULT_COMMIT_SEC||'600'),marketDurationSecs=Number(process.env.PREDICT_MARKET_DURATION_SEC||'3600'),minTotalUsdc=Number(process.env.PREDICT_VAULT_TARGET_MUSDC||'50');
+ const name=(process.env.PREDICT_VAULT_QUESTION||'').trim(),minTotalUsdc=Number(process.env.PREDICT_VAULT_TARGET_MUSDC||'50');
+ let commitDurationSecs=Number(process.env.PREDICT_VAULT_COMMIT_SEC||'600'),marketDurationSecs=Number(process.env.PREDICT_MARKET_DURATION_SEC||'3600');
+ // Absolute close times win over durations: the program fixes commit_end = now + commit window and
+ // market_end = commit_end + market duration, so they're computed here, right before sending.
+ const commitEnd=process.env.PREDICT_VAULT_COMMIT_END,marketEnd=process.env.PREDICT_MARKET_END;
+ if(commitEnd||marketEnd){
+  if(!commitEnd||!marketEnd)throw Error('Set both PREDICT_VAULT_COMMIT_END and PREDICT_MARKET_END');
+  const {vaultDurations}=await import('../../../src/predict/featured-event.mjs');
+  ({commitDurationSecs,marketDurationSecs}=vaultDurations({backingCloses:commitEnd,tradingCloses:marketEnd}));
+  console.error(`Backing closes ${new Date(commitEnd).toISOString()} (in ${commitDurationSecs}s); trading closes ${new Date(marketEnd).toISOString()}.`);
+ }
  if(!name||Buffer.byteLength(name)>64)throw Error('Name must be 1–64 bytes');
  if(!Number.isInteger(commitDurationSecs)||commitDurationSecs<60||commitDurationSecs>86400)throw Error('Invalid commit window');
  if(!Number.isInteger(marketDurationSecs)||marketDurationSecs<300)throw Error('Invalid market duration');

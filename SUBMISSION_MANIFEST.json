@@ -1,6 +1,6 @@
 {
-  "name": "Fuse \u2014 PREDICT Prediction Arena",
-  "version": "2.5.3",
+  "name": "Fuse — PREDICT Prediction Arena",
+  "version": "2.5.6",
   "status": "DEVNET_RELEASE_CANDIDATE_LIVE_PROOF_PENDING",
   "primaryProtocol": "PREDICT pm-AMM",
   "chain": "solana-devnet",
@@ -12,8 +12,8 @@
   "buildSha": null,
   "featuredMarketPda": null,
   "featuredEvent": {
-    "slug": "sol-above-60-sunday",
-    "vaultPda": "Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY",
+    "slug": "sol-above-62-monday",
+    "vaultPda": "6yyNZYiNdRwYuCHWfRJ5SFahMF47cLZE233v8e5rZoGk",
     "marketPda": null,
     "resolutionEvidenceUrl": null
   },

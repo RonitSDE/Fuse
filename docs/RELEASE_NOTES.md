@@ -1,3 +1,66 @@
+# Fuse v2.5.6: `verify` loads the PREDICT SDK from where it is installed
+
+- **Fix:** `npm run predict:event -- verify` imported `@pm-amm/sdk` from the repo root, but the SDK is installed only under `apps/predict`, so the command failed with "Cannot find package". It now loads the SDK through `apps/predict`, the same way `predict:submission` does, and uses the SDK's read-only client (no throwaway wallet).
+- **New end-to-end test:** a local RPC serves a real, SDK-encoded commitment-vault account. `verify` must accept the matching strike (and report what has been backed) and reject a different one. The test fails on v2.5.5 with the original error and passes now.
+
+Verified here: 262 tests pass; app check and build pass. The simulation is unaffected (37/37 on v2.5.4).
+
+---
+
+# Fuse v2.5.5: read the vault back before sharing
+
+Features frozen. Two changes for step 2 of the plan (publish a verified market).
+
+- **`npm run predict:event -- verify <strike> <vaultPda>`** reads the new vault back from devnet (read-only, no keypair) and checks it against the catalog entry. The checks: the onchain question equals the event title; backing closes Mon 12:00 and trading closes 20:55 Dubai (within 2 minutes); the target is 20 mUSDC; collateral is PREDICT mUSDC; and the event's vault, close time and candle rule match. It prints how much has been backed so far. Run it after `publish`, before sharing the link.
+- **The catalog-dependent test is fixed.** The publish test now uses a fixed fixture instead of the live `events.devnet.json`, so publishing the real event at any strike can't break `npm run check`. Verified by publishing a strike-70 event into the live catalog and rerunning: 261/261.
+
+Tonight's order is unchanged from v2.5.4, with one added step after `publish`:
+
+```
+npm run predict:event -- plan <strike>      # run the 4 export lines, then:
+npm run predict:vault:create                 # copy the vault address
+npm run predict:event -- publish <strike> <vault>
+npm run predict:event -- verify <strike> <vault>   # must print OK before you share
+npm run check
+```
+
+Verified here: 261 tests pass; app check and build pass. The lifecycle simulation is unaffected by these changes (37/37 on v2.5.4). `verify` reads devnet, which is not reachable from the build machine, so its devnet read is covered by tests on a stand-in account, not run live.
+
+---
+
+# Fuse v2.5.4: the featured event, done right
+
+Features stay frozen. This release fixes the event and gives the team one safe way to create the next one.
+
+## The $60 rewrite is reverted
+The previous build changed the existing "SOL above $200" event (vault `Bo9ko8…`) to "$60" by replacing the text everywhere, including the event page, the example, the tests and the simulator. That rewrote a market's rule after it was created: with SOL near $68 it flips the result from NO to YES, and the page would no longer match what the vault was created as. v2.5.4 restores the wording that event was published with. It stays in the catalog as a closed record, not the featured event. **A market's question is never edited after creation; create a new vault instead.**
+
+If the vault's onchain name says something other than $200, use the onchain name: the page must match the chain.
+
+## New: one command per step for the featured event
+The PREDICT program fixes both close times when the vault is created (`commit_end = creation + commit window`, `market_end = commit_end + market duration`). Getting that right by hand at midnight is error-prone, so:
+
+- `npm run predict:event -- plan <strike>` prints the exact environment for `predict:vault:create`: the question (the same text becomes the onchain vault name and the event title, within the 64-byte limit), the 20 mUSDC target, and the close times **Mon 7 Dec 12:00 Dubai** (backing) and **20:55 Dubai** (trading).
+- `predict:vault:create` now accepts `PREDICT_VAULT_COMMIT_END` and `PREDICT_MARKET_END` as timestamps and computes the durations right before sending, so the vault lands on the schedule.
+- `npm run predict:event -- publish <strike> <vaultPda>` writes the event (Binance SOL/USDT 1-minute candle ending at 17:00 UTC, YES strictly above the strike, trading closes 16:55 UTC) to the top of `events.devnet.json`, points `SUBMISSION_MANIFEST.json` at it, and validates the catalog.
+
+## Tonight, in order (Dubai time)
+1. Read the live Binance SOL/USDT price and round it: that's the strike.
+2. `npm run predict:event -- plan <strike>`, run the four `export` lines it prints, then `npm run predict:vault:create`. Copy the vault address.
+3. `npm run predict:event -- publish <strike> <vault>`, commit, deploy, upload `events.devnet.json` to `/var/data/events.json`.
+4. Open `/?event=sol-above-<strike>-monday` on a fresh phone: get test funds, back a side. Then share the link.
+5. **Mon 12:00:** backing closes; `npm run predict:vault:launch` (target must be met; top up from labelled team wallets if short). Film the page switching to live.
+6. **Mon 20:55:** trading closes. **21:00:** screenshot the 17:00 UTC candle, host it off the Fuse domain, add it as `resolutionEvidenceUrl`, resolve, record a winner claim and a backer payout.
+7. **Mon night:** video, `npm run predict:submission` with `PREDICT_EVENT_SLUG=sol-above-<strike>-monday`, submit. Hard deadline Wed 9 Dec 1:00 am.
+
+The plan command refuses to run once the backing close is less than a minute away. If it's missed, change the times in `src/predict/featured-event.mjs`, never an existing event.
+
+## Also checked
+- The `ui.js` split into 15 modules from the previous build passes the same-tab launch rehearsal (backing → launching → opening → live, recovering from two failed market reads).
+- 260 tests pass (7 new); app check and build pass; lifecycle simulation 37/37.
+
+---
+
 # Fuse v2.5.3: the proof must be the featured event's
 
 Product features are frozen from here. This release only tightens the submission evidence.

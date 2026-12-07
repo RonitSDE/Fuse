@@ -166,7 +166,7 @@ import { checkSameEvent } from '../src/predict/lifecycle-proof.mjs';
 import { normalizeEvent } from '../src/predict/events.mjs';
 const FEATURED_VAULT = 'Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY', SMOKE_VAULT = '8dfkGhuEPDxmVWGJLDJb6c8QXf54AXz1kgfh2cYjkGPz';
 const EVIDENCE = 'https://i.imgur.com/pyth-sol-usd-2026-12-06T000000Z.png';
-const featured = { slug: 'sol-above-60-sunday', title: 'SOL', vaultPda: FEATURED_VAULT, marketPda: null, resolutionEvidenceUrl: EVIDENCE };
+const featured = { slug: 'sol-above-200-sunday', title: 'SOL', vaultPda: FEATURED_VAULT, marketPda: null, resolutionEvidenceUrl: EVIDENCE };
 
 test('v2.5.3 the smoke-test proof cannot be attached to the featured event', async () => {
   const smoke = JSON.parse(await readFile(new URL('../predict-lifecycle-smoke-test.json', import.meta.url), 'utf8'));
@@ -205,5 +205,7 @@ test('v2.5.3 manifest and simulation record agree on the check count', async () 
   const [, passed, total] = record.match(/(\d+)\/(\d+) checks passed/);
   assert.equal(Number(total), manifest.lifecycleSimulation.checks);
   assert.equal(Number(passed), manifest.lifecycleSimulation.passed);
-  assert.equal(manifest.featuredEvent.vaultPda, FEATURED_VAULT);
+  const [first] = JSON.parse(await readFile(new URL('../events.devnet.json', import.meta.url), 'utf8')).events;
+  assert.equal(manifest.featuredEvent.slug, first.slug, 'the manifest features the first event in the catalog');
+  assert.equal(manifest.featuredEvent.vaultPda, first.vaultPda);
 });

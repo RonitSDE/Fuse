@@ -62,7 +62,7 @@ services:
       - key: POLICY_FILE
         value: ./policy.example.json
       - key: BUILD_TAG
-        value: fuse-v2.5.3-predict
+        value: fuse-v2.5.6-predict
       - key: AUTO_WORKER
         value: "0"
       - key: FUSE_ADMIN_TOKEN

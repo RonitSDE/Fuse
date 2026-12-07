@@ -1,6 +1,6 @@
 # Fuse v2.5.3 lifecycle rehearsal
 
-Recorded on 2 December 2026 with `npm run sim` (v2.5.3). The sponsor’s pinned Rust program ran natively in Solana ProgramTest. ProgramTest account data and transaction metadata were used to exercise the same evidence rules as the public submission checker. See the [simulator README](../tools/lifecycle-sim/README.md) for harness details.
+Recorded on 2 December 2026 with `npm run sim` (v2.5.3) and re-run on 6 December on v2.5.4 with the same 37/37 result. The sponsor’s pinned Rust program ran natively in Solana ProgramTest. ProgramTest account data and transaction metadata were used to exercise the same evidence rules as the public submission checker. See the [simulator README](../tools/lifecycle-sim/README.md) for harness details.
 
 ## Result
 
@@ -54,11 +54,11 @@ PASS  full submission proof validates the vault-to-claim sequence and committer 
 
 | Check | Result | Scope |
 | --- | --- | --- |
-| Node tests | 253/253 passed | v2.5.3, including the submission checker's same-event, evidence-source, repository and market-scope rules |
+| Node tests | 262/262 passed | v2.5.6, including the submission checker's same-event, evidence-source, repository and market-scope rules |
 | PREDICT lifecycle | 37/37 passed | Local Solana runtime, 13 verified lifecycle transactions, featured-market traction |
 | Browser | Passed | Phone-sized event page: backing → launching → opening → live in the same tab against a staged launch with two failed market reads; on-chain record panel |
 | Frontend | Syntax check and production build passed | |
 | Live Devnet smoke test | Reported by the team, not verified here | `predict-lifecycle-smoke-test.json`, vault `8dfkGh…`; not the featured event and not traction |
-| Live submission proof | Pending | Featured event `sol-above-60-sunday` (vault `Bo9ko8…`): finalized lifecycle, published Pyth evidence, demo video |
+| Live submission proof | Pending | Featured event `sol-above-200-sunday` (vault `Bo9ko8…`): finalized lifecycle, published Pyth evidence, demo video |
 
 The local simulation uses test wallet identities and a mock Metaplex CPI. The browser check used captured program accounts and did not send transactions. Run the hosted faucet, signing and settlement flow before submitting. Simulator transactions and wallet counts represent rehearsal activity.
