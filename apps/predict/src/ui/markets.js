@@ -116,17 +116,25 @@ export async function loadMarkets({ quiet = false } = {}) {
     $('marketCount').textContent = 'Fetching onchain';
   }
   try {
-    state.markets = await fetchMarketList();
-    state.lastRefreshAt = Date.now();
+    let markets = await fetchMarketList();
     const deepLink = new URLSearchParams(location.search).get('market');
-    if (deepLink && !state.markets.some(m => m.marketPda === deepLink)) {
-      // A resolved market drops out of discovery but stays claimable from its link.
-      try { const m = await refreshMarket(deepLink); if (m?.resolved) state.markets = [m, ...state.markets]; } catch { /* ignore a bad link */ }
+    const fallbackPda = quiet ? state.selected?.marketPda || deepLink : deepLink;
+    if (fallbackPda && !markets.some(m => m.marketPda === fallbackPda)) {
+      try {
+        const market = await refreshMarket(fallbackPda);
+        if (quiet || market.resolved) markets = [market, ...markets];
+      } catch { /* discovery or the current selection can still be used */ }
     }
-    const wanted = state.selected?.marketPda || deepLink;
-    const same = quiet && state.markets.find(m => m.marketPda === state.selected?.marketPda);
+
+    const selectedPda = state.selected?.marketPda;
+    const same = quiet && markets.find(m => m.marketPda === selectedPda);
+    // Individual RPC failures can leave discovery incomplete, even when it returns successfully.
+    if (quiet && (state.busy || !markets.length || (selectedPda && !same))) return;
+
+    state.markets = markets;
+    state.lastRefreshAt = Date.now();
     if (same) { state.selected = same; renderMarkets(); renderLive(); return; } // fresh numbers, no form reset
-    selectMarket(state.markets.find(m => m.marketPda === wanted) || state.markets[0] || null);
+    selectMarket(markets.find(m => m.marketPda === (selectedPda || deepLink)) || markets[0] || null);
   } catch (error) {
     if (quiet) return; // keep the last good list; the next tick tries again
     state.markets = [];
