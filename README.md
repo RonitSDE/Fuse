@@ -82,6 +82,13 @@ sequenceDiagram
 
 YES/NO tokens pay 0 or 1 at expiry, so their risk changes as the deadline approaches. An order book needs market makers quoting every market, and nobody will for a community race; LMSR needs a fixed up-front subsidy and its liquidity ignores time left; a constant-product pool prices a ratio, not a probability; parimutuel pools hide the price until entries close. PREDICT's pm-AMM prices outcomes as probabilities, quotes from the first second, and shrinks liquidity with √(time left) so LP losses arrive evenly rather than all at the end. Commitment Vaults let a community supply that opening liquidity before the market exists.
 
+## Featured event: on-chain record
+
+The "SOL above $200 on Sunday" event ran on Solana devnet from vault backing through launch and trading:
+2 backings (20 mUSDC), market launch and 4 finalized Fuse trades (2 buys, 2 sells), each linked to Solscan in
+**[docs/ONCHAIN_PROOF.md](docs/ONCHAIN_PROOF.md)**. All wallets are team-controlled or unverified; none are
+counted as independent users. Resolution and claims have not run yet.
+
 ## Traction you can check
 
 The scoreboard counts only **finalized** devnet PREDICT buys and sells that:

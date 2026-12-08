@@ -121,6 +121,23 @@ const server = http.createServer({ requestTimeout: 15000, headersTimeout: 10000,
     const i = runtime.integrity();
     return json(res, 200, { status: runtime.live ? 'ok' : 'setup', service: 'fuse', version: VERSION, network: i.network, market: runtime.market?.id || null, question: runtime.market?.question || null, onchain: i.onchain, programId: i.programId, perpAdapter: i.perpAdapter, eventSource: i.eventSource, buildTag: i.buildTag, buildSha: i.buildSha, quote: runtime.quoteView(), quoteError: runtime.quoteError || null, time: new Date().toISOString() });
   }
+  // Health of the product this deploy ships: the PREDICT app and its devnet RPC. The legacy perps lab
+  // keeps its own state (setup mode when its signal market has resolved) and is reported, not required.
+  if (url.pathname === '/api/health' && req.method === 'GET') {
+    const rpc = process.env.PREDICT_DEVNET_RPC || 'https://api.devnet.solana.com';
+    let slot = null, rpcError = null;
+    try {
+      const r = await fetch(rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(5000),
+        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'getSlot', params: [{ commitment: 'finalized' }] }) });
+      slot = (await r.json()).result ?? null;
+      if (!Number.isInteger(slot)) rpcError = 'devnet RPC returned no slot';
+    } catch (e) { rpcError = `devnet RPC unreachable: ${e.message}`; }
+    const ok = !rpcError;
+    return json(res, ok ? 200 : 503, { status: ok ? 'ok' : 'degraded', service: 'fuse-predict', version: VERSION, network: 'devnet',
+      buildSha: runtime.integrity().buildSha, devnetFinalizedSlot: slot, rpcError,
+      perpsLab: { status: runtime.live ? 'live' : 'setup', note: runtime.live ? null : runtime.setupError || null },
+      time: new Date().toISOString() });
+  }
   if (await handlePredictApi(req,res,url)) return;
   if (url.pathname.startsWith('/api/')) return api(req, res, url);
   const legacy = url.pathname === '/perps' || url.pathname.startsWith('/perps/');
