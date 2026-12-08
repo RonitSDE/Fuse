@@ -20,12 +20,15 @@ function save(pda, points) {
   try { localStorage.setItem(KEY(pda), JSON.stringify(points.slice(-MAX_POINTS))); } catch { /* storage full or blocked: the chart still draws */ }
 }
 
-/** Record a price read from the chain. Seconds for t, 0–1 for p. */
-export function recordPrice(market, price = market?.price, t = Date.now() / 1000) {
-  if (!market?.marketPda || !Number.isFinite(price)) return;
+/** Record a price read from the chain. Only a real read counts: its time is the read's own
+ *  observedAtMs, so re-rendering a cached market (or a failed RPC refresh) adds nothing. */
+export function recordPrice(market) {
+  const price = market?.price, t = market?.observedAtMs / 1000;
+  if (!market?.marketPda || !Number.isFinite(price) || !Number.isFinite(t)) return;
   const points = load(market.marketPda);
   const last = points.at(-1);
-  if (last && t - last.t < 5) last.p = price; // two reads in the same moment: keep the newer
+  if (last && t <= last.t) return; // this read (or a newer one) is already on the line
+  if (last && t - last.t < 5) Object.assign(last, { t, p: price }); // two reads in the same moment: keep the newer
   else points.push({ t, p: price });
   save(market.marketPda, points);
 }
@@ -114,7 +117,7 @@ export function renderHeroChart() {
 
 async function fresh(m) {
   const f = await refreshMarket(m.marketPda);
-  Object.assign(m, { price: f.price, raw: f.raw ?? m.raw });
+  Object.assign(m, { price: f.price, raw: f.raw ?? m.raw, observedAtMs: f.observedAtMs });
   recordPrice(m);
   return m;
 }
@@ -127,7 +130,7 @@ export async function tickPriceChart() {
     sel && !sel.resolved ? fresh(sel) : null,
     hero && !hero.resolved && hero.marketPda !== sel?.marketPda ? fresh(hero) : null,
   ]);
-  if (hero?.marketPda === sel?.marketPda && a.status === 'fulfilled') Object.assign(hero, { price: sel.price });
+  if (hero && sel && hero.marketPda === sel.marketPda && a.status === 'fulfilled' && a.value) Object.assign(hero, { price: sel.price, observedAtMs: sel.observedAtMs });
   renderPriceChart();
   renderHeroChart();
   return a.status === 'fulfilled' && !!a.value && state.selected?.marketPda === sel?.marketPda;
