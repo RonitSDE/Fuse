@@ -6,9 +6,9 @@
   "chain": "solana-devnet",
   "programId": "GV1FMGHRYBjQLaghE5fnGuYCuCcpdt3GD5xEX3TwN16y",
   "collateralMint": "3WQ8hCqTNwjrh8WzE2XyoZoUrd1miPcwWfMkmFPUMEWZ",
-  "publicUrl": null,
-  "repositoryUrl": null,
-  "demoVideo": null,
+  "publicUrl": "https://fuse-rho.vercel.app",
+  "repositoryUrl": "https://github.com/RonitSDE/Fuse",
+  "demoVideo": "https://drive.google.com/file/d/1RUINPeOgomrgGy9Td1v7wyafq7N9qsO1/view",
   "buildSha": null,
   "featuredMarketPda": null,
   "featuredEvent": {

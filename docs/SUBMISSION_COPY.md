@@ -60,10 +60,10 @@ An independent organizer pays for one event package: the branded event page, the
 - The repo also contains an experimental perps lab (`/perps/`) that is not part of this submission.
 
 ## Links
-- Event: [public URL]/?event=[slug]
-- App: [public URL]
-- Video (≤3 min): [URL]
-- Repo: [URL]
-- Proof pack: [URL]/api/predict/lifecycle
+- Event: https://fuse-rho.vercel.app/?event=sol-above-62-monday
+- App: https://fuse-rho.vercel.app
+- Video (2:00): https://drive.google.com/file/d/1RUINPeOgomrgGy9Td1v7wyafq7N9qsO1/view
+- Repo: https://github.com/RonitSDE/Fuse
+- Proof pack: https://fuse-rho.vercel.app/api/predict/lifecycle (pending verified receipts)
 
 Devnet only. mUSDC is a test token with no monetary value.
