@@ -1,19 +1,6 @@
 {
   "events": [
     {
-      "slug": "sol-above-62-monday",
-      "title": "Will SOL close above $62 on Binance at 17:00 UTC on 7 Dec?",
-      "host": "Fuse",
-      "rule": "Resolves YES if the close of the Binance SOL/USDT 1-minute candle ending at 17:00:00 UTC (9:00 pm Dubai) on Monday 7 December 2026 is strictly above $62.00, and NO otherwise. Trading closes at 16:55 UTC. The market creator resolves on PREDICT after 17:00 UTC and links a timestamped screenshot of that candle as the evidence.",
-      "resultSource": {
-        "label": "Binance SOL/USDT, 1-minute candles",
-        "url": "https://www.binance.com/en/trade/SOL_USDT?type=spot"
-      },
-      "vaultPda": "6yyNZYiNdRwYuCHWfRJ5SFahMF47cLZE233v8e5rZoGk",
-      "closesAt": "2026-12-07T16:55:00Z",
-      "nextEventSlug": null
-    },
-    {
       "slug": "sol-above-200-sunday",
       "title": "Will SOL close above $200 at 00:00 UTC on Sunday?",
       "host": "Fuse",
@@ -24,6 +11,19 @@
       },
       "vaultPda": "Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY",
       "closesAt": "2026-12-06T00:00:00Z",
+      "nextEventSlug": null
+    },
+    {
+      "slug": "sol-above-62-monday",
+      "title": "Will SOL close above $62 on Binance at 17:00 UTC on 7 Dec?",
+      "host": "Fuse",
+      "rule": "Resolves YES if the close of the Binance SOL/USDT 1-minute candle ending at 17:00:00 UTC (9:00 pm Dubai) on Monday 7 December 2026 is strictly above $62.00, and NO otherwise. Trading closes at 16:55 UTC. The market creator resolves on PREDICT after 17:00 UTC and links a timestamped screenshot of that candle as the evidence.",
+      "resultSource": {
+        "label": "Binance SOL/USDT, 1-minute candles",
+        "url": "https://www.binance.com/en/trade/SOL_USDT?type=spot"
+      },
+      "vaultPda": "6yyNZYiNdRwYuCHWfRJ5SFahMF47cLZE233v8e5rZoGk",
+      "closesAt": "2026-12-07T16:55:00Z",
       "nextEventSlug": null
     }
   ]

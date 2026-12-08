@@ -9,17 +9,19 @@
   "publicUrl": "https://fuse-rho.vercel.app",
   "repositoryUrl": "https://github.com/RonitSDE/Fuse",
   "demoVideo": "https://drive.google.com/file/d/1ocFIVAut_-8ofScPwvQpU_3slUtYTgbo/view",
-  "buildSha": null,
-  "featuredMarketPda": null,
+  "buildSha": "ddb4ab463a504d7b37380510a93b7afa71402fd8",
+  "featuredMarketPda": "5uxP6ZubXVhgMmfVV8qr9jKTv6Q4jZpbg9XM2BX6wyWF",
   "featuredEvent": {
-    "slug": "sol-above-62-monday",
-    "vaultPda": "6yyNZYiNdRwYuCHWfRJ5SFahMF47cLZE233v8e5rZoGk",
-    "marketPda": null,
-    "resolutionEvidenceUrl": null
+    "slug": "sol-above-200-sunday",
+    "vaultPda": "Bo9ko8YzgbLrnBZhQG3ioGmiZcnngGjU9eygsTqm3BFY",
+    "marketPda": "5uxP6ZubXVhgMmfVV8qr9jKTv6Q4jZpbg9XM2BX6wyWF",
+    "resolutionEvidenceUrl": null,
+    "lifecycle": "PENDING: backing, launch and 4 trades finalized; not resolved, no claims",
+    "replaces": "sol-above-62-monday (vault 6yyNZ… created, never backed or launched)"
   },
   "independentVerifiedSwaps": 0,
   "independentVerifiedWallets": 0,
-  "onchainMUsdcVolume": 0,
+  "onchainMUsdcVolume": 7.0,
   "daoFeesObserved": null,
   "devnetEndToEndVerified": false,
   "applicationMandateCryptoBound": false,
@@ -32,15 +34,30 @@
   ],
   "legacyPerps": "Separate /perps/ legacy research product; Velocity fills not validated and are not PREDICT traction",
   "proofSource": "Finalized Solana Devnet direct PREDICT buy or sell, Fuse API attestation and verified mUSDC and outcome balance deltas.",
-  "lifecycleProof": null,
+  "lifecycleProof": {
+    "label": "Team Devnet test · 0 verified independent users",
+    "vaultPda": "8dfkGhuEPDxmVWGJLDJb6c8QXf54AXz1kgfh2cYjkGPz",
+    "marketPda": "4h6hM3cKpkVpiNJF9Sxthd5BwYP3ce4nfB3TUmQT9CHt",
+    "file": "predict-lifecycle-smoke-test.json",
+    "ledger": "https://github.com/RonitSDE/Fuse/blob/main/docs/ONCHAIN_PROOF.md#team-devnet-test--0-verified-independent-users",
+    "verified": "13 finalized devnet transactions checked 2026-12-08: vault, 2 backings, launch, 3 buys, 1 sell, resolution YES, winner payout 6.68 mUSDC, backer payout 9.86 mUSDC",
+    "devnetEndToEndVerified": true
+  },
   "attribution": "FUSE_API_ATTESTED",
-  "finalizedSwaps": 0,
-  "verifiedTradingAddresses": 0,
+  "finalizedSwaps": 4,
+  "verifiedTradingAddresses": 2,
   "participants": {
-    "note": "Fill from the proof pack and your own records. People are not wallet addresses: count each person once, and list team/test wallets separately.",
+    "note": "0 verified independent users. Wallets are team-controlled or unverified; people are not counted.",
     "people": null,
-    "tradingAddresses": null,
-    "teamAndTestAddresses": null
+    "independentVerifiedPeople": 0,
+    "teamAndTestAddresses": [
+      "LoCpm56odtbhKzt5uQD82PthzJTHDzA1h4YVLGi1GDw",
+      "AXUG8YCZSr2Vo2BJvcEQ5gYVvFumkDPogXpJfPxUu6aR",
+      "FXFGHWXV4hNgXAcaGgLVGmpNsUhkG9pV5oqPRkNdooAT"
+    ],
+    "unverifiedAddresses": [
+      "87nfHYcUqqKEBcjptnBCpFLCeqTHbFBtvVEZPr7ZoY3f"
+    ]
   },
   "lifecycleSimulation": {
     "tool": "tools/lifecycle-sim",
@@ -54,5 +71,22 @@
     "file": "predict-lifecycle-smoke-test.json",
     "vaultPda": "8dfkGhuEPDxmVWGJLDJb6c8QXf54AXz1kgfh2cYjkGPz",
     "note": "Team-run lifecycle on the deployed app; not traction and not the featured event."
-  }
+  },
+  "deployment": {
+    "frontend": {
+      "url": "https://fuse-rho.vercel.app",
+      "host": "Vercel",
+      "commit": "ddb4ab463a504d7b37380510a93b7afa71402fd8",
+      "checkedAt": "2026-12-08",
+      "how": "live index.html is byte-identical to apps/predict/dist/index.html at this commit"
+    },
+    "api": {
+      "url": "https://fuse-rho.vercel.app/api/* (proxied to kult-fuse.onrender.com)",
+      "host": "Render",
+      "commit": "bdb28ea9c04e50e7af5558dff4075a7e9f10331f",
+      "note": "reported by /api/predict/config; not yet redeployed with the /api/health fix"
+    }
+  },
+  "proofLedger": "https://github.com/RonitSDE/Fuse/blob/main/docs/ONCHAIN_PROOF.md",
+  "onchainMUsdcVolumeBasis": "mUSDC spent on finalized buys on the featured market (sells returned 3.20 mUSDC)"
 }

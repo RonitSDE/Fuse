@@ -1,7 +1,6 @@
 # Submission copy
 
 Before submitting:
-- Fill every bracketed value from the finalized proof pack (`npm run predict:submission`). Don't round up or estimate.
 - Check the "Built during the hackathon" list against the repo's commit history and the hackathon's start date. Remove anything that existed before the start. Judges score only what was built during the hackathon.
 - Submissions close **Tuesday 8 December, 4:00 pm ET** (1:00 am Wednesday 9 December, Dubai). Edits are allowed until then.
 
@@ -22,24 +21,23 @@ Independent organizers (a racing league, an esports bracket, a community tournam
 - **Settle in the open.** The organizer resolves from the published source; winners claim and backers claim their pool share from the same page. A "Next event" link carries players into the next round.
 
 ## Built during the hackathon
-[Check every line against the commit history before submitting.]
 - The hosted event page: QR join, phase-aware steps, mobile layout, live event chip on the home page.
 - Launch-to-live in the same tab, with retries when the RPC lags; tested in a browser against a staged launch.
 - The event's on-chain record: market-scoped stats API and record panel with linked receipts.
 - Open-in-wallet links for Phantom and Solflare.
 - The organizer event catalog with strict validation and `npm run predict:events:check`.
 - Standalone Fuse release, submission checker and deployment.
-- [The live event: name, host, dates, link.]
+- The live event "Will SOL close above $200 at 00:00 UTC on Sunday?", hosted by Fuse, 1–6 December 2026 (devnet), recorded in the [on-chain proof ledger](https://github.com/RonitSDE/Fuse/blob/main/docs/ONCHAIN_PROOF.md).
 
 Built before the hackathon and extended this week: the PREDICT trading flow, Commitment Vault backing, attested receipts, standings and the lifecycle simulator.
 
 ## Traction
-[Fill from the proof pack for the event market only. Label team and tester wallets separately.]
-- Event: [name], hosted by [organizer], [date].
-- Vault: [mUSDC] backed by [N] addresses; YES opened at [X%].
-- Market: [N] finalized trades ([N] buys, [N] sells) from [N] trading addresses; [mUSDC] volume; [mUSDC] swap fees on the pm-AMM.
-- Settlement: resolved [YES/NO] from [source]; [N] winner claims, [N] backer payouts.
-- Returning players: [N] of [N] traders came back for [next event], if run.
+All figures are Solana **devnet** and read from finalized transactions; each is linked in the [proof ledger](https://github.com/RonitSDE/Fuse/blob/main/docs/ONCHAIN_PROOF.md). **0 verified independent users**: every wallet is team-controlled or unverified.
+- Event: "Will SOL close above $200 at 00:00 UTC on Sunday?", hosted by Fuse, 1–6 December 2026.
+- Vault: 20 mUSDC backed by 2 team addresses; YES opened at 50%.
+- Market: 4 finalized Fuse trades (2 buys, 2 sells) from 2 trading addresses (1 team, 1 unverified); 7.00 mUSDC spent on buys, 3.20 mUSDC received from sells.
+- Settlement: **pending**. The market closed on 6 December and has not been resolved yet.
+- Separate **team devnet test** (market `4h6hM3…QCHt`): full lifecycle in one run: 2 backings, launch, 3 buys and 1 sell, resolved YES, a winner payout of 6.68 mUSDC and a backer payout of 9.86 mUSDC. Team wallets only.
 
 ## Why the pm-AMM
 A binary outcome token pays 0 or 1 at expiry, so its risk changes as the deadline nears. An **order book** needs a market maker quoting every small event, and nobody will for a community race. **LMSR** needs a subsidy fixed up front and its loss doesn't adapt to time left. A **constant-product AMM** prices a token ratio, not a probability, and gets drained by informed traders near the deadline. **Parimutuel** pools hide the price until entries close, so there's nothing to trade during the event. PREDICT's pm-AMM quotes a probability from the first second and scales liquidity with √(time left), so backers' losses arrive evenly instead of all at the end. Commitment Vaults let the community supply that opening liquidity before the market exists, which is exactly what a small event needs.
@@ -60,10 +58,9 @@ An independent organizer pays for one event package: the branded event page, the
 - The repo also contains an experimental perps lab (`/perps/`) that is not part of this submission.
 
 ## Links
-- Event: https://fuse-rho.vercel.app/?event=sol-above-62-monday
 - App: https://fuse-rho.vercel.app
 - Video (2:00): https://drive.google.com/file/d/1ocFIVAut_-8ofScPwvQpU_3slUtYTgbo/view
 - Repo: https://github.com/RonitSDE/Fuse
-- Proof pack: https://fuse-rho.vercel.app/api/predict/lifecycle (pending verified receipts)
+- On-chain proof ledger: https://github.com/RonitSDE/Fuse/blob/main/docs/ONCHAIN_PROOF.md
 
 Devnet only. mUSDC is a test token with no monetary value.
