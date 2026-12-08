@@ -9,8 +9,8 @@
   <meta name="description" content="Trade real PREDICT pm-AMM outcome tokens on Solana devnet with owner-selected risk limits and verified onchain receipts.">
   <title>FUSE — Prediction Arena, powered by PREDICT pm-AMM</title>
   <link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-  <script type="module" crossorigin src="/assets/index-vFAy_8uv.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-Xh52qWXG.css">
+  <script type="module" crossorigin src="/assets/index-DIlRo8HJ.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-D5QPz7QW.css">
 </head>
 <body>
 <a class="skip-link" href="#markets">Skip to markets</a>
@@ -156,6 +156,10 @@
           <div class="tote__side tote__side--no"><span>NO</span><b id="heroNo">—</b></div>
         </div>
         <div class="prob-bar"><i id="heroBar"></i></div>
+        <div id="heroChart" class="hero-chart" hidden>
+          <div class="hero-chart-head"><span class="chart-live"><i></i>Live YES price</span><span id="heroChartDelta" class="chart-delta">Collecting live prices…</span></div>
+          <svg id="heroChartSvg" viewBox="0 0 600 64" preserveAspectRatio="none" role="img" aria-label="Live YES price of this market, read from Solana devnet"></svg>
+        </div>
         <div class="hero-live-foot">
           <span id="heroLiveMeta" class="muted small">PREDICT pm-AMM, Solana devnet</span>
           <button id="heroTrade" class="btn btn--primary btn--sm" type="button" disabled>Trade this market</button>

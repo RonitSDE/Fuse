@@ -46,36 +46,22 @@ function clock(t, spanSecs) {
     : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-export function renderPriceChart() {
-  const box = $('priceChart');
-  if (!box) return;
-  const m = state.selected;
-  if (!m) { box.hidden = true; return; }
-  box.hidden = false;
-
-  const pts = series(m);
-  const now = pts.at(-1)?.p ?? m.price;
-  const first = pts[0];
-  $('chartNow').textContent = Number.isFinite(now) ? `${pct(now)} YES` : '—';
-  const change = Number.isFinite(now) && first && pts.length > 1 ? (now - first.p) * 100 : null;
-  const delta = $('chartDelta');
-  delta.textContent = change == null ? 'Collecting live prices…' : `${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(1)} pts since ${first.open ? 'open' : clock(first.t, 0)}`;
-  delta.className = `chart-delta ${change == null ? '' : change >= 0 ? 'up' : 'down'}`;
-  $('chartLive').hidden = m.resolved || m.endTs <= Date.now() / 1000;
-
-  const plot = $('chartSvg');
+// Draws a step line of observed prices into an <svg>. compact: no axes, for the top card.
+function draw(plot, pts, { compact = false } = {}) {
   plot.replaceChildren();
+  const pad = compact ? { l: 2, r: 8, t: 6, b: 6 } : PAD, h = compact ? 64 : H;
+  plot.setAttribute('viewBox', `0 0 ${W} ${h}`);
   const x0 = pts[0]?.t ?? Date.now() / 1000, x1 = Math.max(pts.at(-1)?.t ?? x0, x0 + 60);
-  const X = t => PAD.l + ((t - x0) / (x1 - x0)) * (W - PAD.l - PAD.r);
-  const Y = p => PAD.t + (1 - p) * (H - PAD.t - PAD.b);
-
-  for (const g of [0.25, 0.5, 0.75]) {
-    plot.append(svg('line', { x1: PAD.l, x2: W - PAD.r, y1: Y(g), y2: Y(g), class: 'chart-grid' }));
-    const label = svg('text', { x: W - PAD.r + 8, y: Y(g) + 4, class: 'chart-axis' }); label.textContent = `${g * 100}%`; plot.append(label);
+  const X = t => pad.l + ((t - x0) / (x1 - x0)) * (W - pad.l - pad.r);
+  const Y = p => pad.t + (1 - p) * (h - pad.t - pad.b);
+  for (const g of compact ? [0.5] : [0.25, 0.5, 0.75]) {
+    plot.append(svg('line', { x1: pad.l, x2: W - pad.r, y1: Y(g), y2: Y(g), class: 'chart-grid' }));
+    if (compact) continue;
+    const label = svg('text', { x: W - pad.r + 8, y: Y(g) + 4, class: 'chart-axis' }); label.textContent = `${g * 100}%`; plot.append(label);
   }
-  if (pts.length) {
+  if (!compact && pts.length) {
     for (const [t, anchor] of [[x0, 'start'], [x1, 'end']]) {
-      const label = svg('text', { x: anchor === 'start' ? PAD.l : W - PAD.r, y: H - 5, 'text-anchor': anchor, class: 'chart-axis' });
+      const label = svg('text', { x: anchor === 'start' ? pad.l : W - pad.r, y: h - 5, 'text-anchor': anchor, class: 'chart-axis' });
       label.textContent = clock(t, x1 - x0); plot.append(label);
     }
   }
@@ -83,24 +69,66 @@ export function renderPriceChart() {
   // Step line: the price holds until the next read, so nothing is drawn that wasn't observed.
   let d = `M${X(pts[0].t).toFixed(1)},${Y(pts[0].p).toFixed(1)}`;
   for (let i = 1; i < pts.length; i++) d += `H${X(pts[i].t).toFixed(1)}V${Y(pts[i].p).toFixed(1)}`;
-  const area = `${d}V${Y(0)}H${X(pts[0].t).toFixed(1)}Z`;
-  plot.append(svg('path', { d: area, class: 'chart-area' }), svg('path', { d, class: 'chart-line' }));
+  plot.append(svg('path', { d: `${d}V${Y(0)}H${X(pts[0].t).toFixed(1)}Z`, class: 'chart-area' }), svg('path', { d, class: 'chart-line' }));
   const last = pts.at(-1);
-  plot.append(svg('circle', { cx: X(last.t), cy: Y(last.p), r: 9, class: 'chart-pulse' }), svg('circle', { cx: X(last.t), cy: Y(last.p), r: 4, class: 'chart-dot' }));
-  $('chartNote').textContent = `${pts.length} onchain price read${pts.length === 1 ? '' : 's'} from Solana devnet${first.open ? ', starting at the opening price' : ''}. Updates every 15 s while this page is open.`;
+  plot.append(svg('circle', { cx: X(last.t), cy: Y(last.p), r: compact ? 7 : 9, class: 'chart-pulse' }), svg('circle', { cx: X(last.t), cy: Y(last.p), r: compact ? 3 : 4, class: 'chart-dot' }));
 }
 
-/** Fresh read of the selected market from the chain; returns the updated market or null. */
-export async function tickPriceChart() {
+function changeText(pts) {
+  const first = pts[0], now = pts.at(-1)?.p;
+  if (!first || pts.length < 2 || !Number.isFinite(now)) return { text: 'Collecting live prices…', tone: '' };
+  const change = (now - first.p) * 100;
+  return { text: `${change >= 0 ? '▲' : '▼'} ${Math.abs(change).toFixed(1)} pts since ${first.open ? 'open' : clock(first.t, 0)}`, tone: change >= 0 ? 'up' : 'down' };
+}
+
+export function renderPriceChart() {
+  const box = $('priceChart');
+  if (!box) return;
   const m = state.selected;
-  if (!m || m.resolved || state.busy) return null;
-  try {
-    const fresh = await refreshMarket(m.marketPda);
-    if (state.selected?.marketPda !== m.marketPda) return null; // the user moved on
-    Object.assign(m, { price: fresh.price, raw: fresh.raw ?? m.raw });
-    recordPrice(m);
-    renderPriceChart();
-    return m;
-  } catch { return null; } // one failed read: the next tick tries again
+  if (!m) { box.hidden = true; return; }
+  box.hidden = false;
+  const pts = series(m);
+  const now = pts.at(-1)?.p ?? m.price;
+  $('chartNow').textContent = Number.isFinite(now) ? `${pct(now)} YES` : '—';
+  const { text, tone } = changeText(pts);
+  $('chartDelta').textContent = text;
+  $('chartDelta').className = `chart-delta ${tone}`;
+  $('chartLive').hidden = m.resolved || m.endTs <= Date.now() / 1000;
+  draw($('chartSvg'), pts);
+  if (pts.length) $('chartNote').textContent = `${pts.length} onchain price read${pts.length === 1 ? '' : 's'} from Solana devnet${pts[0].open ? ', starting at the opening price' : ''}. Updates every 15 s while this page is open.`;
 }
 
+/** The compact chart in the top "Next to close" card. */
+export function renderHeroChart() {
+  const box = $('heroChart'), m = state.heroMarket;
+  if (!box) return;
+  if (!m) { box.hidden = true; return; }
+  box.hidden = false;
+  recordPrice(m);
+  const pts = series(m);
+  const { text, tone } = changeText(pts);
+  $('heroChartDelta').textContent = text;
+  $('heroChartDelta').className = `chart-delta ${tone}`;
+  draw($('heroChartSvg'), pts, { compact: true });
+}
+
+async function fresh(m) {
+  const f = await refreshMarket(m.marketPda);
+  Object.assign(m, { price: f.price, raw: f.raw ?? m.raw });
+  recordPrice(m);
+  return m;
+}
+
+/** Fresh onchain reads of the selected market and the top card's market. True if the selection changed price. */
+export async function tickPriceChart() {
+  if (state.busy) return false;
+  const sel = state.selected, hero = state.heroMarket;
+  const [a, b] = await Promise.allSettled([
+    sel && !sel.resolved ? fresh(sel) : null,
+    hero && !hero.resolved && hero.marketPda !== sel?.marketPda ? fresh(hero) : null,
+  ]);
+  if (hero?.marketPda === sel?.marketPda && a.status === 'fulfilled') Object.assign(hero, { price: sel.price });
+  renderPriceChart();
+  renderHeroChart();
+  return a.status === 'fulfilled' && !!a.value && state.selected?.marketPda === sel?.marketPda;
+}

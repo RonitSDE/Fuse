@@ -5,6 +5,7 @@ import { format, pct, timeLeft, shortDateTime, solscanAccount } from './format.j
 import { CATEGORIES, categoryOf, categoryLabel, categoryCounts, filterMarkets, isOpen, marketStatus, nextToClose } from './market-rules.js';
 import { state, emit } from './state.js';
 import { setStatus } from './status.js';
+import { renderHeroChart } from './price-chart.js';
 
 const SOON_SECONDS = 3600;
 
@@ -62,12 +63,13 @@ function renderHero() {
   $('chipMarkets').textContent = format(state.markets.filter(m => isOpen(m)).length, 0);
   const m = state.heroMarket;
   $('heroTrade').disabled = !m;
-  if (!m) return setText({ heroLiveTitle: 'No live market on devnet right now', heroLiveEnds: '—' });
+  if (!m) { renderHeroChart(); return setText({ heroLiveTitle: 'No live market on devnet right now', heroLiveEnds: '—' }); }
   setText({
     heroLiveTitle: m.name, heroLiveEnds: `Closes in ${timeLeft(m.endTs)}`,
     heroYes: pct(m.price), heroNo: pct(1 - m.price), heroLiveMeta: `Market #${m.marketId} · PREDICT pm-AMM`,
   });
   setWidth('heroBar', m.price * 100);
+  renderHeroChart();
 }
 
 export function renderLive() {

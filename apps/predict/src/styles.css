@@ -633,3 +633,6 @@ body.event-mode .hero { display: none; }
 @keyframes chart-pulse { from { transform: scale(.4); opacity: .45; } to { transform: scale(1.6); opacity: 0; } }
 @keyframes chart-blink { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .chart-pulse, .chart-live i { animation: none; } }
+.hero-chart { margin-top: var(--s3); }
+.hero-chart-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: 4px; }
+.hero-chart svg { display: block; width: 100%; height: 64px; overflow: visible; }

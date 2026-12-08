@@ -155,6 +155,10 @@
           <div class="tote__side tote__side--no"><span>NO</span><b id="heroNo">—</b></div>
         </div>
         <div class="prob-bar"><i id="heroBar"></i></div>
+        <div id="heroChart" class="hero-chart" hidden>
+          <div class="hero-chart-head"><span class="chart-live"><i></i>Live YES price</span><span id="heroChartDelta" class="chart-delta">Collecting live prices…</span></div>
+          <svg id="heroChartSvg" viewBox="0 0 600 64" preserveAspectRatio="none" role="img" aria-label="Live YES price of this market, read from Solana devnet"></svg>
+        </div>
         <div class="hero-live-foot">
           <span id="heroLiveMeta" class="muted small">PREDICT pm-AMM, Solana devnet</span>
           <button id="heroTrade" class="btn btn--primary btn--sm" type="button" disabled>Trade this market</button>
