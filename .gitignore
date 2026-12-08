@@ -9,3 +9,6 @@ target/
 predict-proofs.json
 .playwright-cli/
 .env.production
+
+# Demo video, voiceover and recording script: local only
+demo-assets/
